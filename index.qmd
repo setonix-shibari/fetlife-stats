@@ -1,0 +1,298 @@
+---
+title: "FetLife Stats"
+date: 2025-08-30
+format: 
+  html:
+    toc: true
+    code-fold: true
+    code-tools: true
+    code-line-numbers: true
+    theme: 
+      light: flatly
+      dark: darkly
+execute: 
+  warning: false
+fig.width: 8
+fig.height: 8
+---
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse) # for data import, wrangling, and visualisation
+library(rvest)     # for processing html
+library(jsonlite)  # for processing the JSON object that contains data
+library(tidytext)  # for text analysis
+library(ggraph)    # for plotting ngrams
+
+# custom plot theme
+theme_set(theme_minimal(12))
+theme_update(panel.grid = element_blank(),
+             panel.border = element_rect(linewidth = 0.1, 
+                                         fill = "transparent"))
+
+# set up short log axis labels
+log_labels <- c(1, 10, 100, "1K", "10K", "100K", "1M", "10M")
+logx <- scale_x_log10(breaks = 10^(0:7), labels = log_labels)
+logy <- scale_y_log10(breaks = 10^(0:7), labels = log_labels)
+```
+
+## Read in the data
+
+Until I sort out a scriptable way to access pages on FetLife, you need to manually save photo pages from browser as html only to "html/YYYY-MM-DD" directory.
+
+I'm only getting a bit of the data available in the "#story-data" script object; you can modify the code to get more data. 
+
+```{r}
+#| eval: false
+
+# get most recent html directory
+html_dir <- list.dirs("html", full.names = TRUE) |> tail(1)
+
+# get data from pages
+pics <- list.files(html_dir, ".html", full.names = TRUE) |>
+  lapply(\(filename) {
+    s <- read_html(filename) |>
+      html_elements("script#story-data") |>
+      html_text() |>
+      fromJSON()
+    
+    list(id = s$attributes$pictures$id,
+         caption = s$attributes$pictures$rawCaption,
+         created_at = s$createdAt,
+         loves = s$loves$count,
+         superloves = s$superloves$totalCount,
+         comments = s$comments$count,
+         views = s$views$count,
+         tags = s$attributes$pictures$tags[[1]]$name |> paste(collapse = ";")
+    )
+  }) |>
+  do.call(bind_rows, args = _) |>
+  unique() |>
+  mutate(created_at = as_datetime(created_at))
+
+# Save parsed data as CSV
+filename <- file.path("csv", paste0(Sys.Date(), ".csv"))
+write_csv(pics, filename)
+```
+
+If you downloaded your data from FetLife, you can double check that you got all of the picture pages by joining by the created_at date. 
+
+```{r}
+#| eval: false
+# get most recent pictures.txt
+pic_data_file <- list.files("data", "pictures.txt", 
+           recursive = TRUE, full.names = TRUE) |>
+  tail(1)
+pic_data <- read_csv(pic_data_file, show_col_types = FALSE) |>
+  mutate(created_at = as_datetime(created_at))
+
+missing <- anti_join(pic_data, pics, by = "created_at")
+```
+
+The two code blocks above are set to not evaluate and you can just read in the saved CSV file on later runs.
+
+```{r}
+# read in most recent CSV file
+filename <- list.files("csv", "\\.csv$", full.names = TRUE) |> tail(1)
+pics <- read_csv(filename, show_col_types = FALSE) |>
+  # add date/time components
+  mutate(date = as_date(created_at),
+         hour = hour(created_at),
+         day = wday(created_at, label = TRUE, abbr = FALSE, week_start = 1),
+         month = month(created_at, label = TRUE, abbr = FALSE),
+         year = year(created_at)
+  )
+```
+
+
+## Posting
+
+### Monthly
+
+```{r}
+#| label: fig-photos-by-month
+pics |>
+  filter(year > 2022) |>
+  ggplot(aes(x = month, fill = month)) +
+  ggtitle("Number of Photos Posted per Month") +
+  geom_bar(show.legend = FALSE) +
+  facet_wrap(~year, ncol = 1) +
+  labs(x = NULL, y = NULL)
+```
+
+### Daily
+
+```{r}
+#| label: fig-photos-by-day
+ggplot(pics, aes(x = day, fill = day)) +
+  ggtitle("Number of Photos Posted by Day") +
+  geom_bar(show.legend = FALSE) +
+  labs(x = NULL, y = NULL)
+```
+
+### Hourly
+
+```{r}
+#| label: fig-photos-by-hour
+ggplot(pics, aes(x = hour, fill = day)) +
+  ggtitle("Number of Photos Posted by Hour") +
+  geom_bar() +
+  scale_x_continuous(breaks = 0:23, labels = sprintf("%02.0f", 0:23)) +
+  guides(fill = guide_legend(position = "inside")) +
+  labs(x = NULL, y = NULL, fill = NULL) +
+  theme(legend.position.inside = c(.1, .75))
+```
+
+## Views, Loves & Comments
+
+```{r}
+#| label: fig-views-by-day
+
+vlc <- function(x, y, title) {
+  ggplot(pics, aes(x = .data[[x]], 
+                   y = .data[[y]], 
+                   fill = .data[[x]])) +
+    geom_violin(scale = "width", alpha = 0.5, na.rm = TRUE) +
+    stat_summary(fun.data = mean_se, na.rm = TRUE) +
+    logy +
+    labs(x = NULL, y = NULL, title = title) +
+    theme(legend.position = "none")
+}
+  
+vlc("day", "views", "Number of Views by Day of Posting")
+```
+
+```{r}
+#| label: fig-loves-by-day
+
+vlc("day", "loves", "Number of Loves by Day of Posting")
+```
+
+```{r}
+#| label: fig-comments-by-day
+
+vlc("day", "comments", "Number of Comments by Day of Posting")
+```
+
+```{r}
+#| label: fig-loves-by-hour
+
+pic_n <- count(pics, hour)
+
+ggplot(pics, aes(x = hour, y = loves, fill = hour, group = as.factor(hour))) +
+  ggtitle("Number of Loves by Hour of Posting") +
+  geom_violin(scale = "width", alpha = 0.5, na.rm = TRUE) +
+  geom_text(aes(label = n), data = pic_n, y = 0.9, color = "grey") +
+  stat_summary(fun.data = mean_se) +
+  scale_x_continuous(breaks = 0:23, labels = sprintf("%02.0f", 0:23)) +
+  logy +
+  scale_fill_viridis_c() +
+  labs(x = NULL, y = NULL) +
+  theme(legend.position = "none")
+```
+
+## Love Predictors
+
+```{r}
+#| label: fig-loves-vs-views
+ggplot(pics, aes(x = views, y = loves)) +
+  ggtitle("Views vs Loves") +
+  geom_point(color = "firebrick", alpha = 0.5) +
+  coord_cartesian(xlim = c(1e4, 1e6), ylim = c(1e2, 1e4)) +
+  logx + logy +
+  labs(x = "Views (log10)", "Loves (log10)")
+  
+```
+
+```{r}
+#| label: fig-loves-vs-comments
+ggplot(pics, aes(x = loves, y = comments)) +
+  ggtitle("Loves vs Comments") +
+  geom_point(color = "dodgerblue3", alpha = 0.5) +
+  logx + logy +
+  labs(x = "Loves (log10)", "Comments (log10)")
+```
+
+
+```{r}
+#| label: fig-loves-by-tag
+#| fig.width: 10
+#| fig.height: 6
+
+# get top 20 tags
+pic_n <- pics |>
+  separate_longer_delim(tags, ";") |>
+  summarise(n = n(), mean = mean(loves), .by = tags) |>
+  arrange(desc(n)) |>
+  mutate(tags = factor(tags, tags)) |>
+  head(20)
+
+pics |>
+  separate_longer_delim(tags, ";") |>
+  filter(tags %in% pic_n$tags) |>
+  mutate(tags = factor(tags, pic_n$tags)) |>
+  ggplot(aes(x = tags, y = loves, fill = tags)) +
+  ggtitle("Loves by Tags") +
+  geom_violin(scale = "width", alpha = 0.5) +
+  geom_text(aes(label = n, y = mean), data = pic_n, 
+            color = "grey30", nudge_y = -0.12) +
+  geom_point(data = pic_n, aes(y = mean)) +
+  #stat_summary(fun.data = mean_se) +
+  scale_x_discrete(position = "top") +
+  logy +
+  labs(x = NULL, y = "Loves (log10)") +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = -45, vjust = 0, hjust = 1))
+  
+```
+
+## Captions
+
+I can use some tidytext functions to explore my captions.
+
+```{r}
+# process caption text
+bigrams <- pics |>
+  unnest_tokens(bigram, caption, token = "ngrams", n = 2)
+
+bigrams_separated <- bigrams %>%
+  separate(bigram, c("word1", "word2"), sep = " ") %>%
+  filter(!is.na(word1), !is.na(word2))
+
+my_stop_words <- c(stop_words$word, 
+                   "https", "fetlife.com", "users",
+                   "setonix", "xavqn", "i’ll")
+
+bigrams_filtered <- bigrams_separated |>
+  filter(!word1 %in% my_stop_words) |>
+  filter(!word2 %in% my_stop_words) |>
+  filter(!grepl("^\\d+$", word1)) |>
+  filter(!grepl("^\\d+$", word2))
+
+bigram_counts <- bigrams_filtered |> 
+  count(word1, word2, sort = TRUE) |>
+  filter(n > 8)
+```
+
+```{r}
+#| label: fig-bigrams
+#| fig-width: 6.5
+#| fig-height: 6.5
+
+ggraph(bigram_counts, layout = "fr") +
+  geom_edge_link(aes(width = n), color = "grey", show.legend = FALSE) +
+  geom_node_label(aes(label = name), vjust = 0.5, hjust = 0.5,
+                  fill = "firebrick", color = "white", 
+                  label.padding = unit(.5, "lines"),
+                  label.r = unit(.75, "lines")) +
+  coord_cartesian(clip = "off") +
+  theme_void() +
+  ggtitle("Caption Bigrams") +
+  theme(plot.margin = unit(rep(.25, 4), "inches"))
+```
+
+
+
