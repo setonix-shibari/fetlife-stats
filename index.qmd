@@ -8,12 +8,12 @@ format:
     code-tools: true
     code-line-numbers: true
     theme: 
-      light: flatly
       dark: darkly
+      light: flatly
 execute: 
   warning: false
-fig.width: 8
-fig.height: 8
+fig-width: 6
+fig-height: 6
 ---
 
 ```{r}
@@ -28,10 +28,54 @@ library(tidytext)  # for text analysis
 library(ggraph)    # for plotting ngrams
 
 # custom plot theme
+options(
+  ggplot2.continuous.colour = \(...){
+    scale_color_viridis_c(
+      option = "viridis",
+      begin = 0.2, end = 1,
+      ...
+    )
+  },
+  ggplot2.continuous.fill = \(...){
+    scale_fill_viridis_c(
+      option = "viridis",
+      begin = 0.2, end = 1,
+      ...
+    )
+  },
+  ggplot2.ordinal.colour = \(...){
+    scale_color_viridis_d(
+      option = "viridis",
+      begin = 0.2, end = 1,
+      ...
+    )
+  },
+  ggplot2.ordinal.fill = \(...){
+    scale_fill_manual(..., values = c("firebrick", 
+                                      "darkorange",
+                                      "goldenrod",
+                                      "darkgreen",
+                                      "dodgerblue3",
+                                      "darkorchid3",
+                                      "deeppink2"))
+    # scale_fill_viridis_d(
+    #   option = "viridis",
+    #   begin = 1, end = 0.2,
+    #   ...
+    # )
+  }
+)
+
 theme_set(theme_minimal(12))
-theme_update(panel.grid = element_blank(),
-             panel.border = element_rect(linewidth = 0.1, 
-                                         fill = "transparent"))
+theme_update(
+  panel.grid = element_blank(),
+  panel.border = element_rect(linewidth = 0.1, 
+                              fill = "transparent"),
+  axis.text = element_text(colour = "grey80"),
+  axis.line = element_line(colour = "grey40"),
+  text = element_text(colour = "grey80"), 
+  plot.background = element_rect(fill = "black")
+)
 
 # set up short log axis labels
 log_labels <- c(1, 10, 100, "1K", "10K", "100K", "1M", "10M")
@@ -120,6 +164,10 @@ pics |>
   ggtitle("Number of Photos Posted per Month") +
   geom_bar(show.legend = FALSE) +
   facet_wrap(~year, ncol = 1) +
+  scale_fill_viridis_d(
+    option = "viridis",
+    begin = 0.2, end = 1,
+  ) +
   labs(x = NULL, y = NULL)
 ```
 
@@ -143,8 +191,12 @@ ggplot(pics, aes(x = hour, fill = day)) +
   scale_x_continuous(breaks = 0:23, labels = sprintf("%02.0f", 0:23)) +
   guides(fill = guide_legend(position = "inside")) +
   labs(x = NULL, y = NULL, fill = NULL) +
-  theme(legend.position.inside = c(.1, .75))
+  theme(legend.position.inside = c(.15, .8))
+
+ggsave(filename = "~/Desktop/hour.png", width = 6, height = 6, bg = "white")
 ```
+
+
 
 ## Views, Loves & Comments
 
@@ -155,7 +207,7 @@ vlc <- function(x, y, title) {
   ggplot(pics, aes(x = .data[[x]], 
                    y = .data[[y]], 
                    fill = .data[[x]])) +
-    geom_violin(scale = "width", alpha = 0.5, na.rm = TRUE) +
+    geom_violin(scale = "width", alpha = 1, na.rm = TRUE) +
     stat_summary(fun.data = mean_se, na.rm = TRUE) +
     logy +
     labs(x = NULL, y = NULL, title = title) +
@@ -179,19 +231,92 @@ vlc("day", "comments", "Number of Comments by Day of Posting")
 
 ```{r}
 #| label: fig-loves-by-hour
+#| fig-width: 8
+#| fig-height: 6
 
 pic_n <- count(pics, hour)
 
 ggplot(pics, aes(x = hour, y = loves, fill = hour, group = as.factor(hour))) +
   ggtitle("Number of Loves by Hour of Posting") +
-  geom_violin(scale = "width", alpha = 0.5, na.rm = TRUE) +
+  geom_violin(scale = "width", alpha = 1, na.rm = TRUE) +
   geom_text(aes(label = n), data = pic_n, y = 0.9, color = "grey") +
   stat_summary(fun.data = mean_se) +
   scale_x_continuous(breaks = 0:23, labels = sprintf("%02.0f", 0:23)) +
   logy +
-  scale_fill_viridis_c() +
   labs(x = NULL, y = NULL) +
   theme(legend.position = "none")
+```
+
+## Engagement
+
+FetLife didn't start tracking Views until the end of January 2025. It's pretty normal to have only about 1-5% loves/view. 
+
+```{r}
+#| label: fig-loves-per-view-by-day
+
+pic_n <- pics |> filter(!is.na(views)) |> 
+  summarise(n = n(),
+            mean = mean(loves/views) - .003, 
+            .by = day)
+
+pics |> filter(!is.na(views)) |> 
+  ggplot(aes(x = day, y = loves/views, 
+             fill = day, group = as.factor(day))) +
+  ggtitle("Number of Loves/View by Day of Posting") +
+  geom_violin(scale = "width", alpha = 1, na.rm = TRUE) +
+  geom_text(aes(label = n, y = mean), data = pic_n) +
+  stat_summary(fun.data = mean_se, colour = "grey10") +
+  scale_y_continuous(labels = scales::percent, expand = expansion(0)) +
+  coord_cartesian(ylim = c(0, .065)) +
+  labs(x = NULL, y = "Loves/View") +
+  theme(legend.position = "none")
+```
+
+
+Is there an actual trend for less engagement through the week or on the weekend?
+
+```{r}
+dat <- pics |> filter(!is.na(views)) |>
+  mutate(lpv = loves/views,
+         day = as.integer(day) - 1,
+         weekend = day > 5)
+```
+
+There is a linear trend decreasing from Monday to Sunday.
+
+```{r}
+fit_day <- lm(lpv ~ day, data = dat)
+summary(fit_day)
+```
+
+Weekend vs non-weekend is a slightly worse-fitting a model.
+
+```{r}
+fit_wknd <- lm(lpv ~ weekend, data = dat)
+summary(fit_wknd)
+```
+
+
+I haven't been posting photos at all in the wee hours since they started tracking views. 
+
+```{r}
+#| label: fig-loves-per-view-by-hour
+
+pic_n <- pics |> filter(!is.na(views)) |> count(hour)
+
+ggplot(pics, aes(x = hour, y = loves/views, fill = hour, group = as.factor(hour))) +
+  ggtitle("Number of Loves/View by Hour of Posting") +
+  geom_violin(scale = "width", alpha = 1, na.rm = TRUE) +
+  geom_text(aes(label = n), data = pic_n, y = 0, color = "grey30") +
+  annotate("text", x = 6, y = 0, label = "n =", colour = "grey") +
+  stat_summary(fun.data = mean_se) +
+  scale_x_continuous(breaks = 0:23, labels = sprintf("%02.0f", 0:23)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = NULL, y = "Loves/View") +
+  theme(legend.position = "none", 
+        axis.line = element_line(colour = "grey40"),
+        text = element_text(colour = "white"), 
+        plot.background = element_rect(fill = "black"))
 ```
 
 ## Love Predictors
@@ -238,7 +363,7 @@ pics |>
   ggtitle("Loves by Tags") +
   geom_violin(scale = "width", alpha = 0.5) +
   geom_text(aes(label = n, y = mean), data = pic_n, 
-            color = "grey30", nudge_y = -0.12) +
+            color = "grey80", nudge_y = -0.12) +
   geom_point(data = pic_n, aes(y = mean)) +
   #stat_summary(fun.data = mean_se) +
   scale_x_discrete(position = "top") +
@@ -285,11 +410,10 @@ bigram_counts <- bigrams_filtered |>
 ggraph(bigram_counts, layout = "fr") +
   geom_edge_link(aes(width = n), color = "grey", show.legend = FALSE) +
   geom_node_label(aes(label = name), vjust = 0.5, hjust = 0.5,
-                  fill = "firebrick", color = "white", 
+                  fill = "firebrick", color = "black", 
                   label.padding = unit(.5, "lines"),
                   label.r = unit(.75, "lines")) +
   coord_cartesian(clip = "off") +
-  theme_void() +
   ggtitle("Caption Bigrams") +
   theme(plot.margin = unit(rep(.25, 4), "inches"))
 ```

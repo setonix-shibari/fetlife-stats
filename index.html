@@ -65,11 +65,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="index_files/libs/quarto-html/anchor.min.js"></script>
 <link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="index_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="index_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="index_files/libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="index_files/libs/bootstrap/bootstrap-dark.min.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 
 
 </head>
@@ -90,6 +90,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#hourly" id="toc-hourly" class="nav-link" data-scroll-target="#hourly">Hourly</a></li>
   </ul></li>
   <li><a href="#views-loves-comments" id="toc-views-loves-comments" class="nav-link" data-scroll-target="#views-loves-comments">Views, Loves &amp; Comments</a></li>
+  <li><a href="#engagement" id="toc-engagement" class="nav-link" data-scroll-target="#engagement">Engagement</a></li>
   <li><a href="#love-predictors" id="toc-love-predictors" class="nav-link" data-scroll-target="#love-predictors">Love Predictors</a></li>
   <li><a href="#captions" id="toc-captions" class="nav-link" data-scroll-target="#captions">Captions</a></li>
   </ul>
@@ -132,15 +133,59 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5"></a><span class="fu">library</span>(ggraph)    <span class="co"># for plotting ngrams</span></span>
 <span id="cb1-6"><a href="#cb1-6"></a></span>
 <span id="cb1-7"><a href="#cb1-7"></a><span class="co"># custom plot theme</span></span>
-<span id="cb1-8"><a href="#cb1-8"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>(<span class="dv">12</span>))</span>
-<span id="cb1-9"><a href="#cb1-9"></a><span class="fu">theme_update</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb1-10"><a href="#cb1-10"></a>             <span class="at">panel.border =</span> <span class="fu">element_rect</span>(<span class="at">linewidth =</span> <span class="fl">0.1</span>, </span>
-<span id="cb1-11"><a href="#cb1-11"></a>                                         <span class="at">fill =</span> <span class="st">"transparent"</span>))</span>
-<span id="cb1-12"><a href="#cb1-12"></a></span>
-<span id="cb1-13"><a href="#cb1-13"></a><span class="co"># set up short log axis labels</span></span>
-<span id="cb1-14"><a href="#cb1-14"></a>log_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="st">"1K"</span>, <span class="st">"10K"</span>, <span class="st">"100K"</span>, <span class="st">"1M"</span>, <span class="st">"10M"</span>)</span>
-<span id="cb1-15"><a href="#cb1-15"></a>logx <span class="ot">&lt;-</span> <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="dv">10</span><span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">7</span>), <span class="at">labels =</span> log_labels)</span>
-<span id="cb1-16"><a href="#cb1-16"></a>logy <span class="ot">&lt;-</span> <span class="fu">scale_y_log10</span>(<span class="at">breaks =</span> <span class="dv">10</span><span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">7</span>), <span class="at">labels =</span> log_labels)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-8"><a href="#cb1-8"></a><span class="fu">options</span>(</span>
+<span id="cb1-9"><a href="#cb1-9"></a>  <span class="at">ggplot2.continuous.colour =</span> \(...){</span>
+<span id="cb1-10"><a href="#cb1-10"></a>    <span class="fu">scale_color_viridis_c</span>(</span>
+<span id="cb1-11"><a href="#cb1-11"></a>      <span class="at">option =</span> <span class="st">"viridis"</span>,</span>
+<span id="cb1-12"><a href="#cb1-12"></a>      <span class="at">begin =</span> <span class="fl">0.2</span>, <span class="at">end =</span> <span class="dv">1</span>,</span>
+<span id="cb1-13"><a href="#cb1-13"></a>      ...</span>
+<span id="cb1-14"><a href="#cb1-14"></a>    )</span>
+<span id="cb1-15"><a href="#cb1-15"></a>  },</span>
+<span id="cb1-16"><a href="#cb1-16"></a>  <span class="at">ggplot2.continuous.fill =</span> \(...){</span>
+<span id="cb1-17"><a href="#cb1-17"></a>    <span class="fu">scale_fill_viridis_c</span>(</span>
+<span id="cb1-18"><a href="#cb1-18"></a>      <span class="at">option =</span> <span class="st">"viridis"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19"></a>      <span class="at">begin =</span> <span class="fl">0.2</span>, <span class="at">end =</span> <span class="dv">1</span>,</span>
+<span id="cb1-20"><a href="#cb1-20"></a>      ...</span>
+<span id="cb1-21"><a href="#cb1-21"></a>    )</span>
+<span id="cb1-22"><a href="#cb1-22"></a>  },</span>
+<span id="cb1-23"><a href="#cb1-23"></a>  <span class="at">ggplot2.ordinal.colour =</span> \(...){</span>
+<span id="cb1-24"><a href="#cb1-24"></a>    <span class="fu">scale_color_viridis_d</span>(</span>
+<span id="cb1-25"><a href="#cb1-25"></a>      <span class="at">option =</span> <span class="st">"viridis"</span>,</span>
+<span id="cb1-26"><a href="#cb1-26"></a>      <span class="at">begin =</span> <span class="fl">0.2</span>, <span class="at">end =</span> <span class="dv">1</span>,</span>
+<span id="cb1-27"><a href="#cb1-27"></a>      ...</span>
+<span id="cb1-28"><a href="#cb1-28"></a>    )</span>
+<span id="cb1-29"><a href="#cb1-29"></a>  },</span>
+<span id="cb1-30"><a href="#cb1-30"></a>  <span class="at">ggplot2.ordinal.fill =</span> \(...){</span>
+<span id="cb1-31"><a href="#cb1-31"></a>    <span class="fu">scale_fill_manual</span>(..., <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"firebrick"</span>, </span>
+<span id="cb1-32"><a href="#cb1-32"></a>                                      <span class="st">"darkorange"</span>,</span>
+<span id="cb1-33"><a href="#cb1-33"></a>                                      <span class="st">"goldenrod"</span>,</span>
+<span id="cb1-34"><a href="#cb1-34"></a>                                      <span class="st">"darkgreen"</span>,</span>
+<span id="cb1-35"><a href="#cb1-35"></a>                                      <span class="st">"dodgerblue3"</span>,</span>
+<span id="cb1-36"><a href="#cb1-36"></a>                                      <span class="st">"darkorchid3"</span>,</span>
+<span id="cb1-37"><a href="#cb1-37"></a>                                      <span class="st">"deeppink2"</span>))</span>
+<span id="cb1-38"><a href="#cb1-38"></a>    <span class="co"># scale_fill_viridis_d(</span></span>
+<span id="cb1-39"><a href="#cb1-39"></a>    <span class="co">#   option = "viridis",</span></span>
+<span id="cb1-40"><a href="#cb1-40"></a>    <span class="co">#   begin = 1, end = 0.2,</span></span>
+<span id="cb1-41"><a href="#cb1-41"></a>    <span class="co">#   ...</span></span>
+<span id="cb1-42"><a href="#cb1-42"></a>    <span class="co"># )</span></span>
+<span id="cb1-43"><a href="#cb1-43"></a>  }</span>
+<span id="cb1-44"><a href="#cb1-44"></a>)</span>
+<span id="cb1-45"><a href="#cb1-45"></a></span>
+<span id="cb1-46"><a href="#cb1-46"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>(<span class="dv">12</span>))</span>
+<span id="cb1-47"><a href="#cb1-47"></a><span class="fu">theme_update</span>(</span>
+<span id="cb1-48"><a href="#cb1-48"></a>  <span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb1-49"><a href="#cb1-49"></a>  <span class="at">panel.border =</span> <span class="fu">element_rect</span>(<span class="at">linewidth =</span> <span class="fl">0.1</span>, </span>
+<span id="cb1-50"><a href="#cb1-50"></a>                              <span class="at">fill =</span> <span class="st">"transparent"</span>),</span>
+<span id="cb1-51"><a href="#cb1-51"></a>  <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"grey80"</span>),</span>
+<span id="cb1-52"><a href="#cb1-52"></a>  <span class="at">axis.line =</span> <span class="fu">element_line</span>(<span class="at">colour =</span> <span class="st">"grey40"</span>),</span>
+<span id="cb1-53"><a href="#cb1-53"></a>  <span class="at">text =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"grey80"</span>), </span>
+<span id="cb1-54"><a href="#cb1-54"></a>  <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"black"</span>)</span>
+<span id="cb1-55"><a href="#cb1-55"></a>)</span>
+<span id="cb1-56"><a href="#cb1-56"></a></span>
+<span id="cb1-57"><a href="#cb1-57"></a><span class="co"># set up short log axis labels</span></span>
+<span id="cb1-58"><a href="#cb1-58"></a>log_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="st">"1K"</span>, <span class="st">"10K"</span>, <span class="st">"100K"</span>, <span class="st">"1M"</span>, <span class="st">"10M"</span>)</span>
+<span id="cb1-59"><a href="#cb1-59"></a>logx <span class="ot">&lt;-</span> <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="dv">10</span><span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">7</span>), <span class="at">labels =</span> log_labels)</span>
+<span id="cb1-60"><a href="#cb1-60"></a>logy <span class="ot">&lt;-</span> <span class="fu">scale_y_log10</span>(<span class="at">breaks =</span> <span class="dv">10</span><span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">7</span>), <span class="at">labels =</span> log_labels)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <section id="read-in-the-data" class="level2">
@@ -224,13 +269,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-4"><a href="#cb5-4"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Photos Posted per Month"</span>) <span class="sc">+</span></span>
 <span id="cb5-5"><a href="#cb5-5"></a>  <span class="fu">geom_bar</span>(<span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
 <span id="cb5-6"><a href="#cb5-6"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>year, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb5-7"><a href="#cb5-7"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb5-7"><a href="#cb5-7"></a>  <span class="fu">scale_fill_viridis_d</span>(</span>
+<span id="cb5-8"><a href="#cb5-8"></a>    <span class="at">option =</span> <span class="st">"viridis"</span>,</span>
+<span id="cb5-9"><a href="#cb5-9"></a>    <span class="at">begin =</span> <span class="fl">0.2</span>, <span class="at">end =</span> <span class="dv">1</span>,</span>
+<span id="cb5-10"><a href="#cb5-10"></a>  ) <span class="sc">+</span></span>
+<span id="cb5-11"><a href="#cb5-11"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-photos-by-month" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<div id="fig-photos-by-month" class="quarto-float quarto-figure quarto-figure-center anchored" width="576">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-photos-by-month-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="index_files/figure-html/fig-photos-by-month-1.png" id="fig-photos-by-month" class="img-fluid figure-img" width="672">
+<img src="index_files/figure-html/fig-photos-by-month-1.png" id="fig-photos-by-month" class="img-fluid figure-img" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-photos-by-month-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1
@@ -251,10 +300,10 @@ Figure&nbsp;1
 <span id="cb6-4"><a href="#cb6-4"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-photos-by-day" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<div id="fig-photos-by-day" class="quarto-float quarto-figure quarto-figure-center anchored" width="576">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-photos-by-day-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="index_files/figure-html/fig-photos-by-day-1.png" id="fig-photos-by-day" class="img-fluid figure-img" width="672">
+<img src="index_files/figure-html/fig-photos-by-day-1.png" id="fig-photos-by-day" class="img-fluid figure-img" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-photos-by-day-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2
@@ -275,13 +324,15 @@ Figure&nbsp;2
 <span id="cb7-4"><a href="#cb7-4"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>, <span class="at">labels =</span> <span class="fu">sprintf</span>(<span class="st">"%02.0f"</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>)) <span class="sc">+</span></span>
 <span id="cb7-5"><a href="#cb7-5"></a>  <span class="fu">guides</span>(<span class="at">fill =</span> <span class="fu">guide_legend</span>(<span class="at">position =</span> <span class="st">"inside"</span>)) <span class="sc">+</span></span>
 <span id="cb7-6"><a href="#cb7-6"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb7-7"><a href="#cb7-7"></a>  <span class="fu">theme</span>(<span class="at">legend.position.inside =</span> <span class="fu">c</span>(.<span class="dv">1</span>, .<span class="dv">75</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb7-7"><a href="#cb7-7"></a>  <span class="fu">theme</span>(<span class="at">legend.position.inside =</span> <span class="fu">c</span>(.<span class="dv">15</span>, .<span class="dv">8</span>))</span>
+<span id="cb7-8"><a href="#cb7-8"></a></span>
+<span id="cb7-9"><a href="#cb7-9"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">"~/Desktop/hour.png"</span>, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">6</span>, <span class="at">bg =</span> <span class="st">"white"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-photos-by-hour" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<div id="fig-photos-by-hour" class="quarto-float quarto-figure quarto-figure-center anchored" width="576">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-photos-by-hour-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="index_files/figure-html/fig-photos-by-hour-1.png" id="fig-photos-by-hour" class="img-fluid figure-img" width="672">
+<img src="index_files/figure-html/fig-photos-by-hour-1.png" id="fig-photos-by-hour" class="img-fluid figure-img" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-photos-by-hour-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3
@@ -301,7 +352,7 @@ Figure&nbsp;3
 <span id="cb8-2"><a href="#cb8-2"></a>  <span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> .data[[x]], </span>
 <span id="cb8-3"><a href="#cb8-3"></a>                   <span class="at">y =</span> .data[[y]], </span>
 <span id="cb8-4"><a href="#cb8-4"></a>                   <span class="at">fill =</span> .data[[x]])) <span class="sc">+</span></span>
-<span id="cb8-5"><a href="#cb8-5"></a>    <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb8-5"><a href="#cb8-5"></a>    <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
 <span id="cb8-6"><a href="#cb8-6"></a>    <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_se, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
 <span id="cb8-7"><a href="#cb8-7"></a>    logy <span class="sc">+</span></span>
 <span id="cb8-8"><a href="#cb8-8"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">title =</span> title) <span class="sc">+</span></span>
@@ -311,10 +362,10 @@ Figure&nbsp;3
 <span id="cb8-12"><a href="#cb8-12"></a><span class="fu">vlc</span>(<span class="st">"day"</span>, <span class="st">"views"</span>, <span class="st">"Number of Views by Day of Posting"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-views-by-day" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<div id="fig-views-by-day" class="quarto-float quarto-figure quarto-figure-center anchored" width="576">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-views-by-day-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="index_files/figure-html/fig-views-by-day-1.png" id="fig-views-by-day" class="img-fluid figure-img" width="672">
+<img src="index_files/figure-html/fig-views-by-day-1.png" id="fig-views-by-day" class="img-fluid figure-img" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-views-by-day-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;4
@@ -329,10 +380,10 @@ Figure&nbsp;4
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1"></a><span class="fu">vlc</span>(<span class="st">"day"</span>, <span class="st">"loves"</span>, <span class="st">"Number of Loves by Day of Posting"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-loves-by-day" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<div id="fig-loves-by-day" class="quarto-float quarto-figure quarto-figure-center anchored" width="576">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-loves-by-day-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="index_files/figure-html/fig-loves-by-day-1.png" id="fig-loves-by-day" class="img-fluid figure-img" width="672">
+<img src="index_files/figure-html/fig-loves-by-day-1.png" id="fig-loves-by-day" class="img-fluid figure-img" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-loves-by-day-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;5
@@ -347,10 +398,10 @@ Figure&nbsp;5
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1"></a><span class="fu">vlc</span>(<span class="st">"day"</span>, <span class="st">"comments"</span>, <span class="st">"Number of Comments by Day of Posting"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-comments-by-day" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<div id="fig-comments-by-day" class="quarto-float quarto-figure quarto-figure-center anchored" width="576">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-comments-by-day-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="index_files/figure-html/fig-comments-by-day-1.png" id="fig-comments-by-day" class="img-fluid figure-img" width="672">
+<img src="index_files/figure-html/fig-comments-by-day-1.png" id="fig-comments-by-day" class="img-fluid figure-img" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-comments-by-day-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;6
@@ -366,23 +417,158 @@ Figure&nbsp;6
 <span id="cb11-2"><a href="#cb11-2"></a></span>
 <span id="cb11-3"><a href="#cb11-3"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> hour, <span class="at">y =</span> loves, <span class="at">fill =</span> hour, <span class="at">group =</span> <span class="fu">as.factor</span>(hour))) <span class="sc">+</span></span>
 <span id="cb11-4"><a href="#cb11-4"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Loves by Hour of Posting"</span>) <span class="sc">+</span></span>
-<span id="cb11-5"><a href="#cb11-5"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb11-5"><a href="#cb11-5"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
 <span id="cb11-6"><a href="#cb11-6"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n), <span class="at">data =</span> pic_n, <span class="at">y =</span> <span class="fl">0.9</span>, <span class="at">color =</span> <span class="st">"grey"</span>) <span class="sc">+</span></span>
 <span id="cb11-7"><a href="#cb11-7"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_se) <span class="sc">+</span></span>
 <span id="cb11-8"><a href="#cb11-8"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>, <span class="at">labels =</span> <span class="fu">sprintf</span>(<span class="st">"%02.0f"</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>)) <span class="sc">+</span></span>
 <span id="cb11-9"><a href="#cb11-9"></a>  logy <span class="sc">+</span></span>
-<span id="cb11-10"><a href="#cb11-10"></a>  <span class="fu">scale_fill_viridis_c</span>() <span class="sc">+</span></span>
-<span id="cb11-11"><a href="#cb11-11"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb11-12"><a href="#cb11-12"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb11-10"><a href="#cb11-10"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb11-11"><a href="#cb11-11"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-loves-by-hour" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<div id="fig-loves-by-hour" class="quarto-float quarto-figure quarto-figure-center anchored" width="768">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-loves-by-hour-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="index_files/figure-html/fig-loves-by-hour-1.png" id="fig-loves-by-hour" class="img-fluid figure-img" width="672">
+<img src="index_files/figure-html/fig-loves-by-hour-1.png" id="fig-loves-by-hour" class="img-fluid figure-img" width="768">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-loves-by-hour-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;7
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="engagement" class="level2">
+<h2 class="anchored" data-anchor-id="engagement">Engagement</h2>
+<p>FetLife didn’t start tracking Views until the end of January 2025. It’s pretty normal to have only about 1-5% loves/view.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1"></a>pic_n <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(views)) <span class="sc">|&gt;</span> </span>
+<span id="cb12-2"><a href="#cb12-2"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb12-3"><a href="#cb12-3"></a>            <span class="at">mean =</span> <span class="fu">mean</span>(loves<span class="sc">/</span>views) <span class="sc">-</span> .<span class="dv">003</span>, </span>
+<span id="cb12-4"><a href="#cb12-4"></a>            <span class="at">.by =</span> day)</span>
+<span id="cb12-5"><a href="#cb12-5"></a></span>
+<span id="cb12-6"><a href="#cb12-6"></a>pics <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(views)) <span class="sc">|&gt;</span> </span>
+<span id="cb12-7"><a href="#cb12-7"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> day, <span class="at">y =</span> loves<span class="sc">/</span>views, </span>
+<span id="cb12-8"><a href="#cb12-8"></a>             <span class="at">fill =</span> day, <span class="at">group =</span> <span class="fu">as.factor</span>(day))) <span class="sc">+</span></span>
+<span id="cb12-9"><a href="#cb12-9"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Loves/View by Day of Posting"</span>) <span class="sc">+</span></span>
+<span id="cb12-10"><a href="#cb12-10"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb12-11"><a href="#cb12-11"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n, <span class="at">y =</span> mean), <span class="at">data =</span> pic_n) <span class="sc">+</span></span>
+<span id="cb12-12"><a href="#cb12-12"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_se, <span class="at">colour =</span> <span class="st">"grey10"</span>) <span class="sc">+</span></span>
+<span id="cb12-13"><a href="#cb12-13"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>percent, <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="dv">0</span>)) <span class="sc">+</span></span>
+<span id="cb12-14"><a href="#cb12-14"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, .<span class="dv">065</span>)) <span class="sc">+</span></span>
+<span id="cb12-15"><a href="#cb12-15"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Loves/View"</span>) <span class="sc">+</span></span>
+<span id="cb12-16"><a href="#cb12-16"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-loves-per-view-by-day" class="quarto-float quarto-figure quarto-figure-center anchored" width="576">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-loves-per-view-by-day-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-loves-per-view-by-day-1.png" id="fig-loves-per-view-by-day" class="img-fluid figure-img" width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-loves-per-view-by-day-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Is there an actual trend for less engagement through the week or on the weekend?</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1"></a>dat <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(views)) <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2"></a>  <span class="fu">mutate</span>(<span class="at">lpv =</span> loves<span class="sc">/</span>views,</span>
+<span id="cb13-3"><a href="#cb13-3"></a>         <span class="at">day =</span> <span class="fu">as.integer</span>(day) <span class="sc">-</span> <span class="dv">1</span>,</span>
+<span id="cb13-4"><a href="#cb13-4"></a>         <span class="at">weekend =</span> day <span class="sc">&gt;</span> <span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>There is a linear trend decreasing from Monday to Sunday.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1"></a>fit_day <span class="ot">&lt;-</span> <span class="fu">lm</span>(lpv <span class="sc">~</span> day, <span class="at">data =</span> dat)</span>
+<span id="cb14-2"><a href="#cb14-2"></a><span class="fu">summary</span>(fit_day)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = lpv ~ day, data = dat)
+
+Residuals:
+      Min        1Q    Median        3Q       Max 
+-0.018078 -0.004981 -0.000347  0.004736  0.036123 
+
+Coefficients:
+              Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  0.0298540  0.0009197  32.462   &lt;2e-16 ***
+day         -0.0006323  0.0002557  -2.473   0.0141 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.007763 on 223 degrees of freedom
+Multiple R-squared:  0.02669,   Adjusted R-squared:  0.02233 
+F-statistic: 6.116 on 1 and 223 DF,  p-value: 0.01414</code></pre>
+</div>
+</div>
+<p>Weekend vs non-weekend is a slightly worse-fitting a model.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1"></a>fit_wknd <span class="ot">&lt;-</span> <span class="fu">lm</span>(lpv <span class="sc">~</span> weekend, <span class="at">data =</span> dat)</span>
+<span id="cb16-2"><a href="#cb16-2"></a><span class="fu">summary</span>(fit_wknd)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = lpv ~ weekend, data = dat)
+
+Residuals:
+      Min        1Q    Median        3Q       Max 
+-0.019850 -0.004709 -0.000093  0.005114  0.034351 
+
+Coefficients:
+              Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  0.0284641  0.0005614   50.70   &lt;2e-16 ***
+weekendTRUE -0.0033423  0.0014658   -2.28   0.0235 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.007778 on 223 degrees of freedom
+Multiple R-squared:  0.02278,   Adjusted R-squared:  0.0184 
+F-statistic: 5.199 on 1 and 223 DF,  p-value: 0.02354</code></pre>
+</div>
+</div>
+<p>I haven’t been posting photos at all in the wee hours since they started tracking views.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1"></a>pic_n <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(views)) <span class="sc">|&gt;</span> <span class="fu">count</span>(hour)</span>
+<span id="cb18-2"><a href="#cb18-2"></a></span>
+<span id="cb18-3"><a href="#cb18-3"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> hour, <span class="at">y =</span> loves<span class="sc">/</span>views, <span class="at">fill =</span> hour, <span class="at">group =</span> <span class="fu">as.factor</span>(hour))) <span class="sc">+</span></span>
+<span id="cb18-4"><a href="#cb18-4"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Loves/View by Hour of Posting"</span>) <span class="sc">+</span></span>
+<span id="cb18-5"><a href="#cb18-5"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb18-6"><a href="#cb18-6"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n), <span class="at">data =</span> pic_n, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"grey30"</span>) <span class="sc">+</span></span>
+<span id="cb18-7"><a href="#cb18-7"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">6</span>, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">label =</span> <span class="st">"n ="</span>, <span class="at">colour =</span> <span class="st">"grey"</span>) <span class="sc">+</span></span>
+<span id="cb18-8"><a href="#cb18-8"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_se) <span class="sc">+</span></span>
+<span id="cb18-9"><a href="#cb18-9"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>, <span class="at">labels =</span> <span class="fu">sprintf</span>(<span class="st">"%02.0f"</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>)) <span class="sc">+</span></span>
+<span id="cb18-10"><a href="#cb18-10"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>percent) <span class="sc">+</span></span>
+<span id="cb18-11"><a href="#cb18-11"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Loves/View"</span>) <span class="sc">+</span></span>
+<span id="cb18-12"><a href="#cb18-12"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, </span>
+<span id="cb18-13"><a href="#cb18-13"></a>        <span class="at">axis.line =</span> <span class="fu">element_line</span>(<span class="at">colour =</span> <span class="st">"grey40"</span>),</span>
+<span id="cb18-14"><a href="#cb18-14"></a>        <span class="at">text =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"white"</span>), </span>
+<span id="cb18-15"><a href="#cb18-15"></a>        <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"black"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-loves-per-view-by-hour" class="quarto-float quarto-figure quarto-figure-center anchored" width="576">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-loves-per-view-by-hour-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-loves-per-view-by-hour-1.png" id="fig-loves-per-view-by-hour" class="img-fluid figure-img" width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-loves-per-view-by-hour-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9
 </figcaption>
 </figure>
 </div>
@@ -394,21 +580,21 @@ Figure&nbsp;7
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> views, <span class="at">y =</span> loves)) <span class="sc">+</span></span>
-<span id="cb12-2"><a href="#cb12-2"></a>  <span class="fu">ggtitle</span>(<span class="st">"Views vs Loves"</span>) <span class="sc">+</span></span>
-<span id="cb12-3"><a href="#cb12-3"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"firebrick"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb12-4"><a href="#cb12-4"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="fl">1e4</span>, <span class="fl">1e6</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="fl">1e2</span>, <span class="fl">1e4</span>)) <span class="sc">+</span></span>
-<span id="cb12-5"><a href="#cb12-5"></a>  logx <span class="sc">+</span> logy <span class="sc">+</span></span>
-<span id="cb12-6"><a href="#cb12-6"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Views (log10)"</span>, <span class="st">"Loves (log10)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> views, <span class="at">y =</span> loves)) <span class="sc">+</span></span>
+<span id="cb19-2"><a href="#cb19-2"></a>  <span class="fu">ggtitle</span>(<span class="st">"Views vs Loves"</span>) <span class="sc">+</span></span>
+<span id="cb19-3"><a href="#cb19-3"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"firebrick"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb19-4"><a href="#cb19-4"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="fl">1e4</span>, <span class="fl">1e6</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="fl">1e2</span>, <span class="fl">1e4</span>)) <span class="sc">+</span></span>
+<span id="cb19-5"><a href="#cb19-5"></a>  logx <span class="sc">+</span> logy <span class="sc">+</span></span>
+<span id="cb19-6"><a href="#cb19-6"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Views (log10)"</span>, <span class="st">"Loves (log10)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-loves-vs-views" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<div id="fig-loves-vs-views" class="quarto-float quarto-figure quarto-figure-center anchored" width="576">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-loves-vs-views-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="index_files/figure-html/fig-loves-vs-views-1.png" id="fig-loves-vs-views" class="img-fluid figure-img" width="672">
+<img src="index_files/figure-html/fig-loves-vs-views-1.png" id="fig-loves-vs-views" class="img-fluid figure-img" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-loves-vs-views-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8
+Figure&nbsp;10
 </figcaption>
 </figure>
 </div>
@@ -417,20 +603,20 @@ Figure&nbsp;8
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> loves, <span class="at">y =</span> comments)) <span class="sc">+</span></span>
-<span id="cb13-2"><a href="#cb13-2"></a>  <span class="fu">ggtitle</span>(<span class="st">"Loves vs Comments"</span>) <span class="sc">+</span></span>
-<span id="cb13-3"><a href="#cb13-3"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"dodgerblue3"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb13-4"><a href="#cb13-4"></a>  logx <span class="sc">+</span> logy <span class="sc">+</span></span>
-<span id="cb13-5"><a href="#cb13-5"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Loves (log10)"</span>, <span class="st">"Comments (log10)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> loves, <span class="at">y =</span> comments)) <span class="sc">+</span></span>
+<span id="cb20-2"><a href="#cb20-2"></a>  <span class="fu">ggtitle</span>(<span class="st">"Loves vs Comments"</span>) <span class="sc">+</span></span>
+<span id="cb20-3"><a href="#cb20-3"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"dodgerblue3"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb20-4"><a href="#cb20-4"></a>  logx <span class="sc">+</span> logy <span class="sc">+</span></span>
+<span id="cb20-5"><a href="#cb20-5"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Loves (log10)"</span>, <span class="st">"Comments (log10)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-loves-vs-comments" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<div id="fig-loves-vs-comments" class="quarto-float quarto-figure quarto-figure-center anchored" width="576">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-loves-vs-comments-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="index_files/figure-html/fig-loves-vs-comments-1.png" id="fig-loves-vs-comments" class="img-fluid figure-img" width="672">
+<img src="index_files/figure-html/fig-loves-vs-comments-1.png" id="fig-loves-vs-comments" class="img-fluid figure-img" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-loves-vs-comments-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;9
+Figure&nbsp;11
 </figcaption>
 </figure>
 </div>
@@ -439,30 +625,30 @@ Figure&nbsp;9
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1"></a><span class="co"># get top 20 tags</span></span>
-<span id="cb14-2"><a href="#cb14-2"></a>pic_n <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span></span>
-<span id="cb14-3"><a href="#cb14-3"></a>  <span class="fu">separate_longer_delim</span>(tags, <span class="st">";"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb14-4"><a href="#cb14-4"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">mean =</span> <span class="fu">mean</span>(loves), <span class="at">.by =</span> tags) <span class="sc">|&gt;</span></span>
-<span id="cb14-5"><a href="#cb14-5"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n)) <span class="sc">|&gt;</span></span>
-<span id="cb14-6"><a href="#cb14-6"></a>  <span class="fu">mutate</span>(<span class="at">tags =</span> <span class="fu">factor</span>(tags, tags)) <span class="sc">|&gt;</span></span>
-<span id="cb14-7"><a href="#cb14-7"></a>  <span class="fu">head</span>(<span class="dv">20</span>)</span>
-<span id="cb14-8"><a href="#cb14-8"></a></span>
-<span id="cb14-9"><a href="#cb14-9"></a>pics <span class="sc">|&gt;</span></span>
-<span id="cb14-10"><a href="#cb14-10"></a>  <span class="fu">separate_longer_delim</span>(tags, <span class="st">";"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb14-11"><a href="#cb14-11"></a>  <span class="fu">filter</span>(tags <span class="sc">%in%</span> pic_n<span class="sc">$</span>tags) <span class="sc">|&gt;</span></span>
-<span id="cb14-12"><a href="#cb14-12"></a>  <span class="fu">mutate</span>(<span class="at">tags =</span> <span class="fu">factor</span>(tags, pic_n<span class="sc">$</span>tags)) <span class="sc">|&gt;</span></span>
-<span id="cb14-13"><a href="#cb14-13"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> tags, <span class="at">y =</span> loves, <span class="at">fill =</span> tags)) <span class="sc">+</span></span>
-<span id="cb14-14"><a href="#cb14-14"></a>  <span class="fu">ggtitle</span>(<span class="st">"Loves by Tags"</span>) <span class="sc">+</span></span>
-<span id="cb14-15"><a href="#cb14-15"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb14-16"><a href="#cb14-16"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n, <span class="at">y =</span> mean), <span class="at">data =</span> pic_n, </span>
-<span id="cb14-17"><a href="#cb14-17"></a>            <span class="at">color =</span> <span class="st">"grey30"</span>, <span class="at">nudge_y =</span> <span class="sc">-</span><span class="fl">0.12</span>) <span class="sc">+</span></span>
-<span id="cb14-18"><a href="#cb14-18"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> pic_n, <span class="fu">aes</span>(<span class="at">y =</span> mean)) <span class="sc">+</span></span>
-<span id="cb14-19"><a href="#cb14-19"></a>  <span class="co">#stat_summary(fun.data = mean_se) +</span></span>
-<span id="cb14-20"><a href="#cb14-20"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">position =</span> <span class="st">"top"</span>) <span class="sc">+</span></span>
-<span id="cb14-21"><a href="#cb14-21"></a>  logy <span class="sc">+</span></span>
-<span id="cb14-22"><a href="#cb14-22"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Loves (log10)"</span>) <span class="sc">+</span></span>
-<span id="cb14-23"><a href="#cb14-23"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
-<span id="cb14-24"><a href="#cb14-24"></a>        <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="sc">-</span><span class="dv">45</span>, <span class="at">vjust =</span> <span class="dv">0</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1"></a><span class="co"># get top 20 tags</span></span>
+<span id="cb21-2"><a href="#cb21-2"></a>pic_n <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3"></a>  <span class="fu">separate_longer_delim</span>(tags, <span class="st">";"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-4"><a href="#cb21-4"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">mean =</span> <span class="fu">mean</span>(loves), <span class="at">.by =</span> tags) <span class="sc">|&gt;</span></span>
+<span id="cb21-5"><a href="#cb21-5"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n)) <span class="sc">|&gt;</span></span>
+<span id="cb21-6"><a href="#cb21-6"></a>  <span class="fu">mutate</span>(<span class="at">tags =</span> <span class="fu">factor</span>(tags, tags)) <span class="sc">|&gt;</span></span>
+<span id="cb21-7"><a href="#cb21-7"></a>  <span class="fu">head</span>(<span class="dv">20</span>)</span>
+<span id="cb21-8"><a href="#cb21-8"></a></span>
+<span id="cb21-9"><a href="#cb21-9"></a>pics <span class="sc">|&gt;</span></span>
+<span id="cb21-10"><a href="#cb21-10"></a>  <span class="fu">separate_longer_delim</span>(tags, <span class="st">";"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-11"><a href="#cb21-11"></a>  <span class="fu">filter</span>(tags <span class="sc">%in%</span> pic_n<span class="sc">$</span>tags) <span class="sc">|&gt;</span></span>
+<span id="cb21-12"><a href="#cb21-12"></a>  <span class="fu">mutate</span>(<span class="at">tags =</span> <span class="fu">factor</span>(tags, pic_n<span class="sc">$</span>tags)) <span class="sc">|&gt;</span></span>
+<span id="cb21-13"><a href="#cb21-13"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> tags, <span class="at">y =</span> loves, <span class="at">fill =</span> tags)) <span class="sc">+</span></span>
+<span id="cb21-14"><a href="#cb21-14"></a>  <span class="fu">ggtitle</span>(<span class="st">"Loves by Tags"</span>) <span class="sc">+</span></span>
+<span id="cb21-15"><a href="#cb21-15"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb21-16"><a href="#cb21-16"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n, <span class="at">y =</span> mean), <span class="at">data =</span> pic_n, </span>
+<span id="cb21-17"><a href="#cb21-17"></a>            <span class="at">color =</span> <span class="st">"grey80"</span>, <span class="at">nudge_y =</span> <span class="sc">-</span><span class="fl">0.12</span>) <span class="sc">+</span></span>
+<span id="cb21-18"><a href="#cb21-18"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> pic_n, <span class="fu">aes</span>(<span class="at">y =</span> mean)) <span class="sc">+</span></span>
+<span id="cb21-19"><a href="#cb21-19"></a>  <span class="co">#stat_summary(fun.data = mean_se) +</span></span>
+<span id="cb21-20"><a href="#cb21-20"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">position =</span> <span class="st">"top"</span>) <span class="sc">+</span></span>
+<span id="cb21-21"><a href="#cb21-21"></a>  logy <span class="sc">+</span></span>
+<span id="cb21-22"><a href="#cb21-22"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Loves (log10)"</span>) <span class="sc">+</span></span>
+<span id="cb21-23"><a href="#cb21-23"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb21-24"><a href="#cb21-24"></a>        <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="sc">-</span><span class="dv">45</span>, <span class="at">vjust =</span> <span class="dv">0</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-loves-by-tag" class="quarto-float quarto-figure quarto-figure-center anchored" width="960">
@@ -471,7 +657,7 @@ Figure&nbsp;9
 <img src="index_files/figure-html/fig-loves-by-tag-1.png" id="fig-loves-by-tag" class="img-fluid figure-img" width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-loves-by-tag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10
+Figure&nbsp;12
 </figcaption>
 </figure>
 </div>
@@ -484,42 +670,41 @@ Figure&nbsp;10
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1"></a><span class="co"># process caption text</span></span>
-<span id="cb15-2"><a href="#cb15-2"></a>bigrams <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span></span>
-<span id="cb15-3"><a href="#cb15-3"></a>  <span class="fu">unnest_tokens</span>(bigram, caption, <span class="at">token =</span> <span class="st">"ngrams"</span>, <span class="at">n =</span> <span class="dv">2</span>)</span>
-<span id="cb15-4"><a href="#cb15-4"></a></span>
-<span id="cb15-5"><a href="#cb15-5"></a>bigrams_separated <span class="ot">&lt;-</span> bigrams <span class="sc">%&gt;%</span></span>
-<span id="cb15-6"><a href="#cb15-6"></a>  <span class="fu">separate</span>(bigram, <span class="fu">c</span>(<span class="st">"word1"</span>, <span class="st">"word2"</span>), <span class="at">sep =</span> <span class="st">" "</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb15-7"><a href="#cb15-7"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(word1), <span class="sc">!</span><span class="fu">is.na</span>(word2))</span>
-<span id="cb15-8"><a href="#cb15-8"></a></span>
-<span id="cb15-9"><a href="#cb15-9"></a>my_stop_words <span class="ot">&lt;-</span> <span class="fu">c</span>(stop_words<span class="sc">$</span>word, </span>
-<span id="cb15-10"><a href="#cb15-10"></a>                   <span class="st">"https"</span>, <span class="st">"fetlife.com"</span>, <span class="st">"users"</span>,</span>
-<span id="cb15-11"><a href="#cb15-11"></a>                   <span class="st">"setonix"</span>, <span class="st">"xavqn"</span>, <span class="st">"i’ll"</span>)</span>
-<span id="cb15-12"><a href="#cb15-12"></a></span>
-<span id="cb15-13"><a href="#cb15-13"></a>bigrams_filtered <span class="ot">&lt;-</span> bigrams_separated <span class="sc">|&gt;</span></span>
-<span id="cb15-14"><a href="#cb15-14"></a>  <span class="fu">filter</span>(<span class="sc">!</span>word1 <span class="sc">%in%</span> my_stop_words) <span class="sc">|&gt;</span></span>
-<span id="cb15-15"><a href="#cb15-15"></a>  <span class="fu">filter</span>(<span class="sc">!</span>word2 <span class="sc">%in%</span> my_stop_words) <span class="sc">|&gt;</span></span>
-<span id="cb15-16"><a href="#cb15-16"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"^</span><span class="sc">\\</span><span class="st">d+$"</span>, word1)) <span class="sc">|&gt;</span></span>
-<span id="cb15-17"><a href="#cb15-17"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"^</span><span class="sc">\\</span><span class="st">d+$"</span>, word2))</span>
-<span id="cb15-18"><a href="#cb15-18"></a></span>
-<span id="cb15-19"><a href="#cb15-19"></a>bigram_counts <span class="ot">&lt;-</span> bigrams_filtered <span class="sc">|&gt;</span> </span>
-<span id="cb15-20"><a href="#cb15-20"></a>  <span class="fu">count</span>(word1, word2, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb15-21"><a href="#cb15-21"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">8</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1"></a><span class="co"># process caption text</span></span>
+<span id="cb22-2"><a href="#cb22-2"></a>bigrams <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span></span>
+<span id="cb22-3"><a href="#cb22-3"></a>  <span class="fu">unnest_tokens</span>(bigram, caption, <span class="at">token =</span> <span class="st">"ngrams"</span>, <span class="at">n =</span> <span class="dv">2</span>)</span>
+<span id="cb22-4"><a href="#cb22-4"></a></span>
+<span id="cb22-5"><a href="#cb22-5"></a>bigrams_separated <span class="ot">&lt;-</span> bigrams <span class="sc">%&gt;%</span></span>
+<span id="cb22-6"><a href="#cb22-6"></a>  <span class="fu">separate</span>(bigram, <span class="fu">c</span>(<span class="st">"word1"</span>, <span class="st">"word2"</span>), <span class="at">sep =</span> <span class="st">" "</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb22-7"><a href="#cb22-7"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(word1), <span class="sc">!</span><span class="fu">is.na</span>(word2))</span>
+<span id="cb22-8"><a href="#cb22-8"></a></span>
+<span id="cb22-9"><a href="#cb22-9"></a>my_stop_words <span class="ot">&lt;-</span> <span class="fu">c</span>(stop_words<span class="sc">$</span>word, </span>
+<span id="cb22-10"><a href="#cb22-10"></a>                   <span class="st">"https"</span>, <span class="st">"fetlife.com"</span>, <span class="st">"users"</span>,</span>
+<span id="cb22-11"><a href="#cb22-11"></a>                   <span class="st">"setonix"</span>, <span class="st">"xavqn"</span>, <span class="st">"i’ll"</span>)</span>
+<span id="cb22-12"><a href="#cb22-12"></a></span>
+<span id="cb22-13"><a href="#cb22-13"></a>bigrams_filtered <span class="ot">&lt;-</span> bigrams_separated <span class="sc">|&gt;</span></span>
+<span id="cb22-14"><a href="#cb22-14"></a>  <span class="fu">filter</span>(<span class="sc">!</span>word1 <span class="sc">%in%</span> my_stop_words) <span class="sc">|&gt;</span></span>
+<span id="cb22-15"><a href="#cb22-15"></a>  <span class="fu">filter</span>(<span class="sc">!</span>word2 <span class="sc">%in%</span> my_stop_words) <span class="sc">|&gt;</span></span>
+<span id="cb22-16"><a href="#cb22-16"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"^</span><span class="sc">\\</span><span class="st">d+$"</span>, word1)) <span class="sc">|&gt;</span></span>
+<span id="cb22-17"><a href="#cb22-17"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"^</span><span class="sc">\\</span><span class="st">d+$"</span>, word2))</span>
+<span id="cb22-18"><a href="#cb22-18"></a></span>
+<span id="cb22-19"><a href="#cb22-19"></a>bigram_counts <span class="ot">&lt;-</span> bigrams_filtered <span class="sc">|&gt;</span> </span>
+<span id="cb22-20"><a href="#cb22-20"></a>  <span class="fu">count</span>(word1, word2, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-21"><a href="#cb22-21"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">8</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1"></a><span class="fu">ggraph</span>(bigram_counts, <span class="at">layout =</span> <span class="st">"fr"</span>) <span class="sc">+</span></span>
-<span id="cb16-2"><a href="#cb16-2"></a>  <span class="fu">geom_edge_link</span>(<span class="fu">aes</span>(<span class="at">width =</span> n), <span class="at">color =</span> <span class="st">"grey"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb16-3"><a href="#cb16-3"></a>  <span class="fu">geom_node_label</span>(<span class="fu">aes</span>(<span class="at">label =</span> name), <span class="at">vjust =</span> <span class="fl">0.5</span>, <span class="at">hjust =</span> <span class="fl">0.5</span>,</span>
-<span id="cb16-4"><a href="#cb16-4"></a>                  <span class="at">fill =</span> <span class="st">"firebrick"</span>, <span class="at">color =</span> <span class="st">"white"</span>, </span>
-<span id="cb16-5"><a href="#cb16-5"></a>                  <span class="at">label.padding =</span> <span class="fu">unit</span>(.<span class="dv">5</span>, <span class="st">"lines"</span>),</span>
-<span id="cb16-6"><a href="#cb16-6"></a>                  <span class="at">label.r =</span> <span class="fu">unit</span>(.<span class="dv">75</span>, <span class="st">"lines"</span>)) <span class="sc">+</span></span>
-<span id="cb16-7"><a href="#cb16-7"></a>  <span class="fu">coord_cartesian</span>(<span class="at">clip =</span> <span class="st">"off"</span>) <span class="sc">+</span></span>
-<span id="cb16-8"><a href="#cb16-8"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span></span>
-<span id="cb16-9"><a href="#cb16-9"></a>  <span class="fu">ggtitle</span>(<span class="st">"Caption Bigrams"</span>) <span class="sc">+</span></span>
-<span id="cb16-10"><a href="#cb16-10"></a>  <span class="fu">theme</span>(<span class="at">plot.margin =</span> <span class="fu">unit</span>(<span class="fu">rep</span>(.<span class="dv">25</span>, <span class="dv">4</span>), <span class="st">"inches"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1"></a><span class="fu">ggraph</span>(bigram_counts, <span class="at">layout =</span> <span class="st">"fr"</span>) <span class="sc">+</span></span>
+<span id="cb23-2"><a href="#cb23-2"></a>  <span class="fu">geom_edge_link</span>(<span class="fu">aes</span>(<span class="at">width =</span> n), <span class="at">color =</span> <span class="st">"grey"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb23-3"><a href="#cb23-3"></a>  <span class="fu">geom_node_label</span>(<span class="fu">aes</span>(<span class="at">label =</span> name), <span class="at">vjust =</span> <span class="fl">0.5</span>, <span class="at">hjust =</span> <span class="fl">0.5</span>,</span>
+<span id="cb23-4"><a href="#cb23-4"></a>                  <span class="at">fill =</span> <span class="st">"firebrick"</span>, <span class="at">color =</span> <span class="st">"black"</span>, </span>
+<span id="cb23-5"><a href="#cb23-5"></a>                  <span class="at">label.padding =</span> <span class="fu">unit</span>(.<span class="dv">5</span>, <span class="st">"lines"</span>),</span>
+<span id="cb23-6"><a href="#cb23-6"></a>                  <span class="at">label.r =</span> <span class="fu">unit</span>(.<span class="dv">75</span>, <span class="st">"lines"</span>)) <span class="sc">+</span></span>
+<span id="cb23-7"><a href="#cb23-7"></a>  <span class="fu">coord_cartesian</span>(<span class="at">clip =</span> <span class="st">"off"</span>) <span class="sc">+</span></span>
+<span id="cb23-8"><a href="#cb23-8"></a>  <span class="fu">ggtitle</span>(<span class="st">"Caption Bigrams"</span>) <span class="sc">+</span></span>
+<span id="cb23-9"><a href="#cb23-9"></a>  <span class="fu">theme</span>(<span class="at">plot.margin =</span> <span class="fu">unit</span>(<span class="fu">rep</span>(.<span class="dv">25</span>, <span class="dv">4</span>), <span class="st">"inches"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-bigrams" class="quarto-float quarto-figure quarto-figure-center anchored" width="624">
@@ -528,7 +713,7 @@ Figure&nbsp;10
 <img src="index_files/figure-html/fig-bigrams-1.png" id="fig-bigrams" class="img-fluid figure-img" width="624">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-bigrams-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11
+Figure&nbsp;13
 </figcaption>
 </figure>
 </div>
@@ -676,7 +861,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
       return localAlternateSentinel;
     }
   }
-  const darkModeDefault = false;
+  const darkModeDefault = true;
   let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
   // Dark / light mode switch
   window.quartoToggleColorScheme = () => {
@@ -1155,303 +1340,427 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
   }
 });
 </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="sourceCode" id="cb17" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb17-1"><a href="#cb17-1"></a><span class="co">---</span></span>
-<span id="cb17-2"><a href="#cb17-2"></a><span class="an">title:</span><span class="co"> "FetLife Stats"</span></span>
-<span id="cb17-3"><a href="#cb17-3"></a><span class="an">date:</span><span class="co"> 2025-08-30</span></span>
-<span id="cb17-4"><a href="#cb17-4"></a><span class="an">format:</span><span class="co"> </span></span>
-<span id="cb17-5"><a href="#cb17-5"></a><span class="co">  html:</span></span>
-<span id="cb17-6"><a href="#cb17-6"></a><span class="co">    toc: true</span></span>
-<span id="cb17-7"><a href="#cb17-7"></a><span class="co">    code-fold: true</span></span>
-<span id="cb17-8"><a href="#cb17-8"></a><span class="co">    code-tools: true</span></span>
-<span id="cb17-9"><a href="#cb17-9"></a><span class="co">    code-line-numbers: true</span></span>
-<span id="cb17-10"><a href="#cb17-10"></a><span class="co">    theme: </span></span>
-<span id="cb17-11"><a href="#cb17-11"></a><span class="co">      light: flatly</span></span>
-<span id="cb17-12"><a href="#cb17-12"></a><span class="co">      dark: darkly</span></span>
-<span id="cb17-13"><a href="#cb17-13"></a><span class="an">execute:</span><span class="co"> </span></span>
-<span id="cb17-14"><a href="#cb17-14"></a><span class="co">  warning: false</span></span>
-<span id="cb17-15"><a href="#cb17-15"></a><span class="co">fig.width: 8</span></span>
-<span id="cb17-16"><a href="#cb17-16"></a><span class="co">fig.height: 8</span></span>
-<span id="cb17-17"><a href="#cb17-17"></a><span class="co">---</span></span>
-<span id="cb17-18"><a href="#cb17-18"></a></span>
-<span id="cb17-21"><a href="#cb17-21"></a><span class="in">```{r}</span></span>
-<span id="cb17-22"><a href="#cb17-22"></a><span class="co">#| label: setup</span></span>
-<span id="cb17-23"><a href="#cb17-23"></a><span class="co">#| message: false</span></span>
-<span id="cb17-24"><a href="#cb17-24"></a><span class="co">#| warning: false</span></span>
-<span id="cb17-25"><a href="#cb17-25"></a></span>
-<span id="cb17-26"><a href="#cb17-26"></a><span class="fu">library</span>(tidyverse) <span class="co"># for data import, wrangling, and visualisation</span></span>
-<span id="cb17-27"><a href="#cb17-27"></a><span class="fu">library</span>(rvest)     <span class="co"># for processing html</span></span>
-<span id="cb17-28"><a href="#cb17-28"></a><span class="fu">library</span>(jsonlite)  <span class="co"># for processing the JSON object that contains data</span></span>
-<span id="cb17-29"><a href="#cb17-29"></a><span class="fu">library</span>(tidytext)  <span class="co"># for text analysis</span></span>
-<span id="cb17-30"><a href="#cb17-30"></a><span class="fu">library</span>(ggraph)    <span class="co"># for plotting ngrams</span></span>
-<span id="cb17-31"><a href="#cb17-31"></a></span>
-<span id="cb17-32"><a href="#cb17-32"></a><span class="co"># custom plot theme</span></span>
-<span id="cb17-33"><a href="#cb17-33"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>(<span class="dv">12</span>))</span>
-<span id="cb17-34"><a href="#cb17-34"></a><span class="fu">theme_update</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb17-35"><a href="#cb17-35"></a>             <span class="at">panel.border =</span> <span class="fu">element_rect</span>(<span class="at">linewidth =</span> <span class="fl">0.1</span>, </span>
-<span id="cb17-36"><a href="#cb17-36"></a>                                         <span class="at">fill =</span> <span class="st">"transparent"</span>))</span>
-<span id="cb17-37"><a href="#cb17-37"></a></span>
-<span id="cb17-38"><a href="#cb17-38"></a><span class="co"># set up short log axis labels</span></span>
-<span id="cb17-39"><a href="#cb17-39"></a>log_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="st">"1K"</span>, <span class="st">"10K"</span>, <span class="st">"100K"</span>, <span class="st">"1M"</span>, <span class="st">"10M"</span>)</span>
-<span id="cb17-40"><a href="#cb17-40"></a>logx <span class="ot">&lt;-</span> <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="dv">10</span><span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">7</span>), <span class="at">labels =</span> log_labels)</span>
-<span id="cb17-41"><a href="#cb17-41"></a>logy <span class="ot">&lt;-</span> <span class="fu">scale_y_log10</span>(<span class="at">breaks =</span> <span class="dv">10</span><span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">7</span>), <span class="at">labels =</span> log_labels)</span>
-<span id="cb17-42"><a href="#cb17-42"></a><span class="in">```</span></span>
-<span id="cb17-43"><a href="#cb17-43"></a></span>
-<span id="cb17-44"><a href="#cb17-44"></a><span class="fu">## Read in the data</span></span>
-<span id="cb17-45"><a href="#cb17-45"></a></span>
-<span id="cb17-46"><a href="#cb17-46"></a>Until I sort out a scriptable way to access pages on FetLife, you need to manually save photo pages from browser as html only to "html/YYYY-MM-DD" directory.</span>
-<span id="cb17-47"><a href="#cb17-47"></a></span>
-<span id="cb17-48"><a href="#cb17-48"></a>I'm only getting a bit of the data available in the "#story-data" script object; you can modify the code to get more data. </span>
-<span id="cb17-49"><a href="#cb17-49"></a></span>
-<span id="cb17-52"><a href="#cb17-52"></a><span class="in">```{r}</span></span>
-<span id="cb17-53"><a href="#cb17-53"></a><span class="co">#| eval: false</span></span>
-<span id="cb17-54"><a href="#cb17-54"></a></span>
-<span id="cb17-55"><a href="#cb17-55"></a><span class="co"># get most recent html directory</span></span>
-<span id="cb17-56"><a href="#cb17-56"></a>html_dir <span class="ot">&lt;-</span> <span class="fu">list.dirs</span>(<span class="st">"html"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="fu">tail</span>(<span class="dv">1</span>)</span>
-<span id="cb17-57"><a href="#cb17-57"></a></span>
-<span id="cb17-58"><a href="#cb17-58"></a><span class="co"># get data from pages</span></span>
-<span id="cb17-59"><a href="#cb17-59"></a>pics <span class="ot">&lt;-</span> <span class="fu">list.files</span>(html_dir, <span class="st">".html"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-60"><a href="#cb17-60"></a>  <span class="fu">lapply</span>(\(filename) {</span>
-<span id="cb17-61"><a href="#cb17-61"></a>    s <span class="ot">&lt;-</span> <span class="fu">read_html</span>(filename) <span class="sc">|&gt;</span></span>
-<span id="cb17-62"><a href="#cb17-62"></a>      <span class="fu">html_elements</span>(<span class="st">"script#story-data"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-63"><a href="#cb17-63"></a>      <span class="fu">html_text</span>() <span class="sc">|&gt;</span></span>
-<span id="cb17-64"><a href="#cb17-64"></a>      <span class="fu">fromJSON</span>()</span>
-<span id="cb17-65"><a href="#cb17-65"></a>    </span>
-<span id="cb17-66"><a href="#cb17-66"></a>    <span class="fu">list</span>(<span class="at">id =</span> s<span class="sc">$</span>attributes<span class="sc">$</span>pictures<span class="sc">$</span>id,</span>
-<span id="cb17-67"><a href="#cb17-67"></a>         <span class="at">caption =</span> s<span class="sc">$</span>attributes<span class="sc">$</span>pictures<span class="sc">$</span>rawCaption,</span>
-<span id="cb17-68"><a href="#cb17-68"></a>         <span class="at">created_at =</span> s<span class="sc">$</span>createdAt,</span>
-<span id="cb17-69"><a href="#cb17-69"></a>         <span class="at">loves =</span> s<span class="sc">$</span>loves<span class="sc">$</span>count,</span>
-<span id="cb17-70"><a href="#cb17-70"></a>         <span class="at">superloves =</span> s<span class="sc">$</span>superloves<span class="sc">$</span>totalCount,</span>
-<span id="cb17-71"><a href="#cb17-71"></a>         <span class="at">comments =</span> s<span class="sc">$</span>comments<span class="sc">$</span>count,</span>
-<span id="cb17-72"><a href="#cb17-72"></a>         <span class="at">views =</span> s<span class="sc">$</span>views<span class="sc">$</span>count,</span>
-<span id="cb17-73"><a href="#cb17-73"></a>         <span class="at">tags =</span> s<span class="sc">$</span>attributes<span class="sc">$</span>pictures<span class="sc">$</span>tags[[<span class="dv">1</span>]]<span class="sc">$</span>name <span class="sc">|&gt;</span> <span class="fu">paste</span>(<span class="at">collapse =</span> <span class="st">";"</span>)</span>
-<span id="cb17-74"><a href="#cb17-74"></a>    )</span>
-<span id="cb17-75"><a href="#cb17-75"></a>  }) <span class="sc">|&gt;</span></span>
-<span id="cb17-76"><a href="#cb17-76"></a>  <span class="fu">do.call</span>(bind_rows, <span class="at">args =</span> _) <span class="sc">|&gt;</span></span>
-<span id="cb17-77"><a href="#cb17-77"></a>  <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
-<span id="cb17-78"><a href="#cb17-78"></a>  <span class="fu">mutate</span>(<span class="at">created_at =</span> <span class="fu">as_datetime</span>(created_at))</span>
-<span id="cb17-79"><a href="#cb17-79"></a></span>
-<span id="cb17-80"><a href="#cb17-80"></a><span class="co"># Save parsed data as CSV</span></span>
-<span id="cb17-81"><a href="#cb17-81"></a>filename <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="st">"csv"</span>, <span class="fu">paste0</span>(<span class="fu">Sys.Date</span>(), <span class="st">".csv"</span>))</span>
-<span id="cb17-82"><a href="#cb17-82"></a><span class="fu">write_csv</span>(pics, filename)</span>
-<span id="cb17-83"><a href="#cb17-83"></a><span class="in">```</span></span>
-<span id="cb17-84"><a href="#cb17-84"></a></span>
-<span id="cb17-85"><a href="#cb17-85"></a>If you downloaded your data from FetLife, you can double check that you got all of the picture pages by joining by the created_at date. </span>
-<span id="cb17-86"><a href="#cb17-86"></a></span>
-<span id="cb17-89"><a href="#cb17-89"></a><span class="in">```{r}</span></span>
-<span id="cb17-90"><a href="#cb17-90"></a><span class="co">#| eval: false</span></span>
-<span id="cb17-91"><a href="#cb17-91"></a><span class="co"># get most recent pictures.txt</span></span>
-<span id="cb17-92"><a href="#cb17-92"></a>pic_data_file <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="st">"data"</span>, <span class="st">"pictures.txt"</span>, </span>
-<span id="cb17-93"><a href="#cb17-93"></a>           <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-94"><a href="#cb17-94"></a>  <span class="fu">tail</span>(<span class="dv">1</span>)</span>
-<span id="cb17-95"><a href="#cb17-95"></a>pic_data <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(pic_data_file, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-96"><a href="#cb17-96"></a>  <span class="fu">mutate</span>(<span class="at">created_at =</span> <span class="fu">as_datetime</span>(created_at))</span>
-<span id="cb17-97"><a href="#cb17-97"></a></span>
-<span id="cb17-98"><a href="#cb17-98"></a>missing <span class="ot">&lt;-</span> <span class="fu">anti_join</span>(pic_data, pics, <span class="at">by =</span> <span class="st">"created_at"</span>)</span>
-<span id="cb17-99"><a href="#cb17-99"></a><span class="in">```</span></span>
-<span id="cb17-100"><a href="#cb17-100"></a></span>
-<span id="cb17-101"><a href="#cb17-101"></a>The two code blocks above are set to not evaluate and you can just read in the saved CSV file on later runs.</span>
-<span id="cb17-102"><a href="#cb17-102"></a></span>
-<span id="cb17-105"><a href="#cb17-105"></a><span class="in">```{r}</span></span>
-<span id="cb17-106"><a href="#cb17-106"></a><span class="co"># read in most recent CSV file</span></span>
-<span id="cb17-107"><a href="#cb17-107"></a>filename <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="st">"csv"</span>, <span class="st">"</span><span class="sc">\\</span><span class="st">.csv$"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="fu">tail</span>(<span class="dv">1</span>)</span>
-<span id="cb17-108"><a href="#cb17-108"></a>pics <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(filename, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-109"><a href="#cb17-109"></a>  <span class="co"># add date/time components</span></span>
-<span id="cb17-110"><a href="#cb17-110"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(created_at),</span>
-<span id="cb17-111"><a href="#cb17-111"></a>         <span class="at">hour =</span> <span class="fu">hour</span>(created_at),</span>
-<span id="cb17-112"><a href="#cb17-112"></a>         <span class="at">day =</span> <span class="fu">wday</span>(created_at, <span class="at">label =</span> <span class="cn">TRUE</span>, <span class="at">abbr =</span> <span class="cn">FALSE</span>, <span class="at">week_start =</span> <span class="dv">1</span>),</span>
-<span id="cb17-113"><a href="#cb17-113"></a>         <span class="at">month =</span> <span class="fu">month</span>(created_at, <span class="at">label =</span> <span class="cn">TRUE</span>, <span class="at">abbr =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb17-114"><a href="#cb17-114"></a>         <span class="at">year =</span> <span class="fu">year</span>(created_at)</span>
-<span id="cb17-115"><a href="#cb17-115"></a>  )</span>
-<span id="cb17-116"><a href="#cb17-116"></a><span class="in">```</span></span>
-<span id="cb17-117"><a href="#cb17-117"></a></span>
-<span id="cb17-118"><a href="#cb17-118"></a></span>
-<span id="cb17-119"><a href="#cb17-119"></a><span class="fu">## Posting</span></span>
-<span id="cb17-120"><a href="#cb17-120"></a></span>
-<span id="cb17-121"><a href="#cb17-121"></a><span class="fu">### Monthly</span></span>
-<span id="cb17-122"><a href="#cb17-122"></a></span>
-<span id="cb17-125"><a href="#cb17-125"></a><span class="in">```{r}</span></span>
-<span id="cb17-126"><a href="#cb17-126"></a><span class="co">#| label: fig-photos-by-month</span></span>
-<span id="cb17-127"><a href="#cb17-127"></a>pics <span class="sc">|&gt;</span></span>
-<span id="cb17-128"><a href="#cb17-128"></a>  <span class="fu">filter</span>(year <span class="sc">&gt;</span> <span class="dv">2022</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-129"><a href="#cb17-129"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> month, <span class="at">fill =</span> month)) <span class="sc">+</span></span>
-<span id="cb17-130"><a href="#cb17-130"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Photos Posted per Month"</span>) <span class="sc">+</span></span>
-<span id="cb17-131"><a href="#cb17-131"></a>  <span class="fu">geom_bar</span>(<span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb17-132"><a href="#cb17-132"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>year, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb17-133"><a href="#cb17-133"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
-<span id="cb17-134"><a href="#cb17-134"></a><span class="in">```</span></span>
-<span id="cb17-135"><a href="#cb17-135"></a></span>
-<span id="cb17-136"><a href="#cb17-136"></a><span class="fu">### Daily</span></span>
-<span id="cb17-137"><a href="#cb17-137"></a></span>
-<span id="cb17-140"><a href="#cb17-140"></a><span class="in">```{r}</span></span>
-<span id="cb17-141"><a href="#cb17-141"></a><span class="co">#| label: fig-photos-by-day</span></span>
-<span id="cb17-142"><a href="#cb17-142"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> day, <span class="at">fill =</span> day)) <span class="sc">+</span></span>
-<span id="cb17-143"><a href="#cb17-143"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Photos Posted by Day"</span>) <span class="sc">+</span></span>
-<span id="cb17-144"><a href="#cb17-144"></a>  <span class="fu">geom_bar</span>(<span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb17-145"><a href="#cb17-145"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
-<span id="cb17-146"><a href="#cb17-146"></a><span class="in">```</span></span>
-<span id="cb17-147"><a href="#cb17-147"></a></span>
-<span id="cb17-148"><a href="#cb17-148"></a><span class="fu">### Hourly</span></span>
-<span id="cb17-149"><a href="#cb17-149"></a></span>
-<span id="cb17-152"><a href="#cb17-152"></a><span class="in">```{r}</span></span>
-<span id="cb17-153"><a href="#cb17-153"></a><span class="co">#| label: fig-photos-by-hour</span></span>
-<span id="cb17-154"><a href="#cb17-154"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> hour, <span class="at">fill =</span> day)) <span class="sc">+</span></span>
-<span id="cb17-155"><a href="#cb17-155"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Photos Posted by Hour"</span>) <span class="sc">+</span></span>
-<span id="cb17-156"><a href="#cb17-156"></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
-<span id="cb17-157"><a href="#cb17-157"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>, <span class="at">labels =</span> <span class="fu">sprintf</span>(<span class="st">"%02.0f"</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>)) <span class="sc">+</span></span>
-<span id="cb17-158"><a href="#cb17-158"></a>  <span class="fu">guides</span>(<span class="at">fill =</span> <span class="fu">guide_legend</span>(<span class="at">position =</span> <span class="st">"inside"</span>)) <span class="sc">+</span></span>
-<span id="cb17-159"><a href="#cb17-159"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb17-160"><a href="#cb17-160"></a>  <span class="fu">theme</span>(<span class="at">legend.position.inside =</span> <span class="fu">c</span>(.<span class="dv">1</span>, .<span class="dv">75</span>))</span>
-<span id="cb17-161"><a href="#cb17-161"></a><span class="in">```</span></span>
-<span id="cb17-162"><a href="#cb17-162"></a></span>
-<span id="cb17-163"><a href="#cb17-163"></a><span class="fu">## Views, Loves &amp; Comments</span></span>
-<span id="cb17-164"><a href="#cb17-164"></a></span>
-<span id="cb17-167"><a href="#cb17-167"></a><span class="in">```{r}</span></span>
-<span id="cb17-168"><a href="#cb17-168"></a><span class="co">#| label: fig-views-by-day</span></span>
-<span id="cb17-169"><a href="#cb17-169"></a></span>
-<span id="cb17-170"><a href="#cb17-170"></a>vlc <span class="ot">&lt;-</span> <span class="cf">function</span>(x, y, title) {</span>
-<span id="cb17-171"><a href="#cb17-171"></a>  <span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> .data[[x]], </span>
-<span id="cb17-172"><a href="#cb17-172"></a>                   <span class="at">y =</span> .data[[y]], </span>
-<span id="cb17-173"><a href="#cb17-173"></a>                   <span class="at">fill =</span> .data[[x]])) <span class="sc">+</span></span>
-<span id="cb17-174"><a href="#cb17-174"></a>    <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb17-175"><a href="#cb17-175"></a>    <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_se, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb17-176"><a href="#cb17-176"></a>    logy <span class="sc">+</span></span>
-<span id="cb17-177"><a href="#cb17-177"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">title =</span> title) <span class="sc">+</span></span>
-<span id="cb17-178"><a href="#cb17-178"></a>    <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span>
-<span id="cb17-179"><a href="#cb17-179"></a>}</span>
-<span id="cb17-180"><a href="#cb17-180"></a>  </span>
-<span id="cb17-181"><a href="#cb17-181"></a><span class="fu">vlc</span>(<span class="st">"day"</span>, <span class="st">"views"</span>, <span class="st">"Number of Views by Day of Posting"</span>)</span>
-<span id="cb17-182"><a href="#cb17-182"></a><span class="in">```</span></span>
-<span id="cb17-183"><a href="#cb17-183"></a></span>
-<span id="cb17-186"><a href="#cb17-186"></a><span class="in">```{r}</span></span>
-<span id="cb17-187"><a href="#cb17-187"></a><span class="co">#| label: fig-loves-by-day</span></span>
-<span id="cb17-188"><a href="#cb17-188"></a></span>
-<span id="cb17-189"><a href="#cb17-189"></a><span class="fu">vlc</span>(<span class="st">"day"</span>, <span class="st">"loves"</span>, <span class="st">"Number of Loves by Day of Posting"</span>)</span>
-<span id="cb17-190"><a href="#cb17-190"></a><span class="in">```</span></span>
-<span id="cb17-191"><a href="#cb17-191"></a></span>
-<span id="cb17-194"><a href="#cb17-194"></a><span class="in">```{r}</span></span>
-<span id="cb17-195"><a href="#cb17-195"></a><span class="co">#| label: fig-comments-by-day</span></span>
-<span id="cb17-196"><a href="#cb17-196"></a></span>
-<span id="cb17-197"><a href="#cb17-197"></a><span class="fu">vlc</span>(<span class="st">"day"</span>, <span class="st">"comments"</span>, <span class="st">"Number of Comments by Day of Posting"</span>)</span>
-<span id="cb17-198"><a href="#cb17-198"></a><span class="in">```</span></span>
-<span id="cb17-199"><a href="#cb17-199"></a></span>
-<span id="cb17-202"><a href="#cb17-202"></a><span class="in">```{r}</span></span>
-<span id="cb17-203"><a href="#cb17-203"></a><span class="co">#| label: fig-loves-by-hour</span></span>
-<span id="cb17-204"><a href="#cb17-204"></a></span>
-<span id="cb17-205"><a href="#cb17-205"></a>pic_n <span class="ot">&lt;-</span> <span class="fu">count</span>(pics, hour)</span>
-<span id="cb17-206"><a href="#cb17-206"></a></span>
-<span id="cb17-207"><a href="#cb17-207"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> hour, <span class="at">y =</span> loves, <span class="at">fill =</span> hour, <span class="at">group =</span> <span class="fu">as.factor</span>(hour))) <span class="sc">+</span></span>
-<span id="cb17-208"><a href="#cb17-208"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Loves by Hour of Posting"</span>) <span class="sc">+</span></span>
-<span id="cb17-209"><a href="#cb17-209"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb17-210"><a href="#cb17-210"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n), <span class="at">data =</span> pic_n, <span class="at">y =</span> <span class="fl">0.9</span>, <span class="at">color =</span> <span class="st">"grey"</span>) <span class="sc">+</span></span>
-<span id="cb17-211"><a href="#cb17-211"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_se) <span class="sc">+</span></span>
-<span id="cb17-212"><a href="#cb17-212"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>, <span class="at">labels =</span> <span class="fu">sprintf</span>(<span class="st">"%02.0f"</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>)) <span class="sc">+</span></span>
-<span id="cb17-213"><a href="#cb17-213"></a>  logy <span class="sc">+</span></span>
-<span id="cb17-214"><a href="#cb17-214"></a>  <span class="fu">scale_fill_viridis_c</span>() <span class="sc">+</span></span>
-<span id="cb17-215"><a href="#cb17-215"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb17-216"><a href="#cb17-216"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span>
-<span id="cb17-217"><a href="#cb17-217"></a><span class="in">```</span></span>
-<span id="cb17-218"><a href="#cb17-218"></a></span>
-<span id="cb17-219"><a href="#cb17-219"></a><span class="fu">## Love Predictors</span></span>
-<span id="cb17-220"><a href="#cb17-220"></a></span>
-<span id="cb17-223"><a href="#cb17-223"></a><span class="in">```{r}</span></span>
-<span id="cb17-224"><a href="#cb17-224"></a><span class="co">#| label: fig-loves-vs-views</span></span>
-<span id="cb17-225"><a href="#cb17-225"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> views, <span class="at">y =</span> loves)) <span class="sc">+</span></span>
-<span id="cb17-226"><a href="#cb17-226"></a>  <span class="fu">ggtitle</span>(<span class="st">"Views vs Loves"</span>) <span class="sc">+</span></span>
-<span id="cb17-227"><a href="#cb17-227"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"firebrick"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb17-228"><a href="#cb17-228"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="fl">1e4</span>, <span class="fl">1e6</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="fl">1e2</span>, <span class="fl">1e4</span>)) <span class="sc">+</span></span>
-<span id="cb17-229"><a href="#cb17-229"></a>  logx <span class="sc">+</span> logy <span class="sc">+</span></span>
-<span id="cb17-230"><a href="#cb17-230"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Views (log10)"</span>, <span class="st">"Loves (log10)"</span>)</span>
-<span id="cb17-231"><a href="#cb17-231"></a>  </span>
-<span id="cb17-232"><a href="#cb17-232"></a><span class="in">```</span></span>
-<span id="cb17-233"><a href="#cb17-233"></a></span>
-<span id="cb17-236"><a href="#cb17-236"></a><span class="in">```{r}</span></span>
-<span id="cb17-237"><a href="#cb17-237"></a><span class="co">#| label: fig-loves-vs-comments</span></span>
-<span id="cb17-238"><a href="#cb17-238"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> loves, <span class="at">y =</span> comments)) <span class="sc">+</span></span>
-<span id="cb17-239"><a href="#cb17-239"></a>  <span class="fu">ggtitle</span>(<span class="st">"Loves vs Comments"</span>) <span class="sc">+</span></span>
-<span id="cb17-240"><a href="#cb17-240"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"dodgerblue3"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb17-241"><a href="#cb17-241"></a>  logx <span class="sc">+</span> logy <span class="sc">+</span></span>
-<span id="cb17-242"><a href="#cb17-242"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Loves (log10)"</span>, <span class="st">"Comments (log10)"</span>)</span>
-<span id="cb17-243"><a href="#cb17-243"></a><span class="in">```</span></span>
-<span id="cb17-244"><a href="#cb17-244"></a></span>
-<span id="cb17-245"><a href="#cb17-245"></a></span>
-<span id="cb17-248"><a href="#cb17-248"></a><span class="in">```{r}</span></span>
-<span id="cb17-249"><a href="#cb17-249"></a><span class="co">#| label: fig-loves-by-tag</span></span>
-<span id="cb17-250"><a href="#cb17-250"></a><span class="co">#| fig.width: 10</span></span>
-<span id="cb17-251"><a href="#cb17-251"></a><span class="co">#| fig.height: 6</span></span>
-<span id="cb17-252"><a href="#cb17-252"></a></span>
-<span id="cb17-253"><a href="#cb17-253"></a><span class="co"># get top 20 tags</span></span>
-<span id="cb17-254"><a href="#cb17-254"></a>pic_n <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span></span>
-<span id="cb17-255"><a href="#cb17-255"></a>  <span class="fu">separate_longer_delim</span>(tags, <span class="st">";"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-256"><a href="#cb17-256"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">mean =</span> <span class="fu">mean</span>(loves), <span class="at">.by =</span> tags) <span class="sc">|&gt;</span></span>
-<span id="cb17-257"><a href="#cb17-257"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n)) <span class="sc">|&gt;</span></span>
-<span id="cb17-258"><a href="#cb17-258"></a>  <span class="fu">mutate</span>(<span class="at">tags =</span> <span class="fu">factor</span>(tags, tags)) <span class="sc">|&gt;</span></span>
-<span id="cb17-259"><a href="#cb17-259"></a>  <span class="fu">head</span>(<span class="dv">20</span>)</span>
-<span id="cb17-260"><a href="#cb17-260"></a></span>
-<span id="cb17-261"><a href="#cb17-261"></a>pics <span class="sc">|&gt;</span></span>
-<span id="cb17-262"><a href="#cb17-262"></a>  <span class="fu">separate_longer_delim</span>(tags, <span class="st">";"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-263"><a href="#cb17-263"></a>  <span class="fu">filter</span>(tags <span class="sc">%in%</span> pic_n<span class="sc">$</span>tags) <span class="sc">|&gt;</span></span>
-<span id="cb17-264"><a href="#cb17-264"></a>  <span class="fu">mutate</span>(<span class="at">tags =</span> <span class="fu">factor</span>(tags, pic_n<span class="sc">$</span>tags)) <span class="sc">|&gt;</span></span>
-<span id="cb17-265"><a href="#cb17-265"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> tags, <span class="at">y =</span> loves, <span class="at">fill =</span> tags)) <span class="sc">+</span></span>
-<span id="cb17-266"><a href="#cb17-266"></a>  <span class="fu">ggtitle</span>(<span class="st">"Loves by Tags"</span>) <span class="sc">+</span></span>
-<span id="cb17-267"><a href="#cb17-267"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb17-268"><a href="#cb17-268"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n, <span class="at">y =</span> mean), <span class="at">data =</span> pic_n, </span>
-<span id="cb17-269"><a href="#cb17-269"></a>            <span class="at">color =</span> <span class="st">"grey30"</span>, <span class="at">nudge_y =</span> <span class="sc">-</span><span class="fl">0.12</span>) <span class="sc">+</span></span>
-<span id="cb17-270"><a href="#cb17-270"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> pic_n, <span class="fu">aes</span>(<span class="at">y =</span> mean)) <span class="sc">+</span></span>
-<span id="cb17-271"><a href="#cb17-271"></a>  <span class="co">#stat_summary(fun.data = mean_se) +</span></span>
-<span id="cb17-272"><a href="#cb17-272"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">position =</span> <span class="st">"top"</span>) <span class="sc">+</span></span>
-<span id="cb17-273"><a href="#cb17-273"></a>  logy <span class="sc">+</span></span>
-<span id="cb17-274"><a href="#cb17-274"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Loves (log10)"</span>) <span class="sc">+</span></span>
-<span id="cb17-275"><a href="#cb17-275"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
-<span id="cb17-276"><a href="#cb17-276"></a>        <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="sc">-</span><span class="dv">45</span>, <span class="at">vjust =</span> <span class="dv">0</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span>
-<span id="cb17-277"><a href="#cb17-277"></a>  </span>
-<span id="cb17-278"><a href="#cb17-278"></a><span class="in">```</span></span>
-<span id="cb17-279"><a href="#cb17-279"></a></span>
-<span id="cb17-280"><a href="#cb17-280"></a><span class="fu">## Captions</span></span>
-<span id="cb17-281"><a href="#cb17-281"></a></span>
-<span id="cb17-282"><a href="#cb17-282"></a>I can use some tidytext functions to explore my captions.</span>
-<span id="cb17-283"><a href="#cb17-283"></a></span>
-<span id="cb17-286"><a href="#cb17-286"></a><span class="in">```{r}</span></span>
-<span id="cb17-287"><a href="#cb17-287"></a><span class="co"># process caption text</span></span>
-<span id="cb17-288"><a href="#cb17-288"></a>bigrams <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span></span>
-<span id="cb17-289"><a href="#cb17-289"></a>  <span class="fu">unnest_tokens</span>(bigram, caption, <span class="at">token =</span> <span class="st">"ngrams"</span>, <span class="at">n =</span> <span class="dv">2</span>)</span>
-<span id="cb17-290"><a href="#cb17-290"></a></span>
-<span id="cb17-291"><a href="#cb17-291"></a>bigrams_separated <span class="ot">&lt;-</span> bigrams <span class="sc">%&gt;%</span></span>
-<span id="cb17-292"><a href="#cb17-292"></a>  <span class="fu">separate</span>(bigram, <span class="fu">c</span>(<span class="st">"word1"</span>, <span class="st">"word2"</span>), <span class="at">sep =</span> <span class="st">" "</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb17-293"><a href="#cb17-293"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(word1), <span class="sc">!</span><span class="fu">is.na</span>(word2))</span>
-<span id="cb17-294"><a href="#cb17-294"></a></span>
-<span id="cb17-295"><a href="#cb17-295"></a>my_stop_words <span class="ot">&lt;-</span> <span class="fu">c</span>(stop_words<span class="sc">$</span>word, </span>
-<span id="cb17-296"><a href="#cb17-296"></a>                   <span class="st">"https"</span>, <span class="st">"fetlife.com"</span>, <span class="st">"users"</span>,</span>
-<span id="cb17-297"><a href="#cb17-297"></a>                   <span class="st">"setonix"</span>, <span class="st">"xavqn"</span>, <span class="st">"i’ll"</span>)</span>
-<span id="cb17-298"><a href="#cb17-298"></a></span>
-<span id="cb17-299"><a href="#cb17-299"></a>bigrams_filtered <span class="ot">&lt;-</span> bigrams_separated <span class="sc">|&gt;</span></span>
-<span id="cb17-300"><a href="#cb17-300"></a>  <span class="fu">filter</span>(<span class="sc">!</span>word1 <span class="sc">%in%</span> my_stop_words) <span class="sc">|&gt;</span></span>
-<span id="cb17-301"><a href="#cb17-301"></a>  <span class="fu">filter</span>(<span class="sc">!</span>word2 <span class="sc">%in%</span> my_stop_words) <span class="sc">|&gt;</span></span>
-<span id="cb17-302"><a href="#cb17-302"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"^</span><span class="sc">\\</span><span class="st">d+$"</span>, word1)) <span class="sc">|&gt;</span></span>
-<span id="cb17-303"><a href="#cb17-303"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"^</span><span class="sc">\\</span><span class="st">d+$"</span>, word2))</span>
-<span id="cb17-304"><a href="#cb17-304"></a></span>
-<span id="cb17-305"><a href="#cb17-305"></a>bigram_counts <span class="ot">&lt;-</span> bigrams_filtered <span class="sc">|&gt;</span> </span>
-<span id="cb17-306"><a href="#cb17-306"></a>  <span class="fu">count</span>(word1, word2, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-307"><a href="#cb17-307"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">8</span>)</span>
-<span id="cb17-308"><a href="#cb17-308"></a><span class="in">```</span></span>
-<span id="cb17-309"><a href="#cb17-309"></a></span>
-<span id="cb17-312"><a href="#cb17-312"></a><span class="in">```{r}</span></span>
-<span id="cb17-313"><a href="#cb17-313"></a><span class="co">#| label: fig-bigrams</span></span>
-<span id="cb17-314"><a href="#cb17-314"></a><span class="co">#| fig-width: 6.5</span></span>
-<span id="cb17-315"><a href="#cb17-315"></a><span class="co">#| fig-height: 6.5</span></span>
-<span id="cb17-316"><a href="#cb17-316"></a></span>
-<span id="cb17-317"><a href="#cb17-317"></a><span class="fu">ggraph</span>(bigram_counts, <span class="at">layout =</span> <span class="st">"fr"</span>) <span class="sc">+</span></span>
-<span id="cb17-318"><a href="#cb17-318"></a>  <span class="fu">geom_edge_link</span>(<span class="fu">aes</span>(<span class="at">width =</span> n), <span class="at">color =</span> <span class="st">"grey"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb17-319"><a href="#cb17-319"></a>  <span class="fu">geom_node_label</span>(<span class="fu">aes</span>(<span class="at">label =</span> name), <span class="at">vjust =</span> <span class="fl">0.5</span>, <span class="at">hjust =</span> <span class="fl">0.5</span>,</span>
-<span id="cb17-320"><a href="#cb17-320"></a>                  <span class="at">fill =</span> <span class="st">"firebrick"</span>, <span class="at">color =</span> <span class="st">"white"</span>, </span>
-<span id="cb17-321"><a href="#cb17-321"></a>                  <span class="at">label.padding =</span> <span class="fu">unit</span>(.<span class="dv">5</span>, <span class="st">"lines"</span>),</span>
-<span id="cb17-322"><a href="#cb17-322"></a>                  <span class="at">label.r =</span> <span class="fu">unit</span>(.<span class="dv">75</span>, <span class="st">"lines"</span>)) <span class="sc">+</span></span>
-<span id="cb17-323"><a href="#cb17-323"></a>  <span class="fu">coord_cartesian</span>(<span class="at">clip =</span> <span class="st">"off"</span>) <span class="sc">+</span></span>
-<span id="cb17-324"><a href="#cb17-324"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span></span>
-<span id="cb17-325"><a href="#cb17-325"></a>  <span class="fu">ggtitle</span>(<span class="st">"Caption Bigrams"</span>) <span class="sc">+</span></span>
-<span id="cb17-326"><a href="#cb17-326"></a>  <span class="fu">theme</span>(<span class="at">plot.margin =</span> <span class="fu">unit</span>(<span class="fu">rep</span>(.<span class="dv">25</span>, <span class="dv">4</span>), <span class="st">"inches"</span>))</span>
-<span id="cb17-327"><a href="#cb17-327"></a><span class="in">```</span></span>
-<span id="cb17-328"><a href="#cb17-328"></a></span>
-<span id="cb17-329"><a href="#cb17-329"></a></span>
+<div class="sourceCode" id="cb24" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb24-1"><a href="#cb24-1"></a><span class="co">---</span></span>
+<span id="cb24-2"><a href="#cb24-2"></a><span class="an">title:</span><span class="co"> "FetLife Stats"</span></span>
+<span id="cb24-3"><a href="#cb24-3"></a><span class="an">date:</span><span class="co"> 2025-08-30</span></span>
+<span id="cb24-4"><a href="#cb24-4"></a><span class="an">format:</span><span class="co"> </span></span>
+<span id="cb24-5"><a href="#cb24-5"></a><span class="co">  html:</span></span>
+<span id="cb24-6"><a href="#cb24-6"></a><span class="co">    toc: true</span></span>
+<span id="cb24-7"><a href="#cb24-7"></a><span class="co">    code-fold: true</span></span>
+<span id="cb24-8"><a href="#cb24-8"></a><span class="co">    code-tools: true</span></span>
+<span id="cb24-9"><a href="#cb24-9"></a><span class="co">    code-line-numbers: true</span></span>
+<span id="cb24-10"><a href="#cb24-10"></a><span class="co">    theme: </span></span>
+<span id="cb24-11"><a href="#cb24-11"></a><span class="co">      dark: darkly</span></span>
+<span id="cb24-12"><a href="#cb24-12"></a><span class="co">      light: flatly</span></span>
+<span id="cb24-13"><a href="#cb24-13"></a><span class="an">execute:</span><span class="co"> </span></span>
+<span id="cb24-14"><a href="#cb24-14"></a><span class="co">  warning: false</span></span>
+<span id="cb24-15"><a href="#cb24-15"></a><span class="an">fig-width:</span><span class="co"> 6</span></span>
+<span id="cb24-16"><a href="#cb24-16"></a><span class="an">fig-height:</span><span class="co"> 6</span></span>
+<span id="cb24-17"><a href="#cb24-17"></a><span class="co">---</span></span>
+<span id="cb24-18"><a href="#cb24-18"></a></span>
+<span id="cb24-21"><a href="#cb24-21"></a><span class="in">```{r}</span></span>
+<span id="cb24-22"><a href="#cb24-22"></a><span class="co">#| label: setup</span></span>
+<span id="cb24-23"><a href="#cb24-23"></a><span class="co">#| message: false</span></span>
+<span id="cb24-24"><a href="#cb24-24"></a><span class="co">#| warning: false</span></span>
+<span id="cb24-25"><a href="#cb24-25"></a></span>
+<span id="cb24-26"><a href="#cb24-26"></a><span class="fu">library</span>(tidyverse) <span class="co"># for data import, wrangling, and visualisation</span></span>
+<span id="cb24-27"><a href="#cb24-27"></a><span class="fu">library</span>(rvest)     <span class="co"># for processing html</span></span>
+<span id="cb24-28"><a href="#cb24-28"></a><span class="fu">library</span>(jsonlite)  <span class="co"># for processing the JSON object that contains data</span></span>
+<span id="cb24-29"><a href="#cb24-29"></a><span class="fu">library</span>(tidytext)  <span class="co"># for text analysis</span></span>
+<span id="cb24-30"><a href="#cb24-30"></a><span class="fu">library</span>(ggraph)    <span class="co"># for plotting ngrams</span></span>
+<span id="cb24-31"><a href="#cb24-31"></a></span>
+<span id="cb24-32"><a href="#cb24-32"></a><span class="co"># custom plot theme</span></span>
+<span id="cb24-33"><a href="#cb24-33"></a><span class="fu">options</span>(</span>
+<span id="cb24-34"><a href="#cb24-34"></a>  <span class="at">ggplot2.continuous.colour =</span> \(...){</span>
+<span id="cb24-35"><a href="#cb24-35"></a>    <span class="fu">scale_color_viridis_c</span>(</span>
+<span id="cb24-36"><a href="#cb24-36"></a>      <span class="at">option =</span> <span class="st">"viridis"</span>,</span>
+<span id="cb24-37"><a href="#cb24-37"></a>      <span class="at">begin =</span> <span class="fl">0.2</span>, <span class="at">end =</span> <span class="dv">1</span>,</span>
+<span id="cb24-38"><a href="#cb24-38"></a>      ...</span>
+<span id="cb24-39"><a href="#cb24-39"></a>    )</span>
+<span id="cb24-40"><a href="#cb24-40"></a>  },</span>
+<span id="cb24-41"><a href="#cb24-41"></a>  <span class="at">ggplot2.continuous.fill =</span> \(...){</span>
+<span id="cb24-42"><a href="#cb24-42"></a>    <span class="fu">scale_fill_viridis_c</span>(</span>
+<span id="cb24-43"><a href="#cb24-43"></a>      <span class="at">option =</span> <span class="st">"viridis"</span>,</span>
+<span id="cb24-44"><a href="#cb24-44"></a>      <span class="at">begin =</span> <span class="fl">0.2</span>, <span class="at">end =</span> <span class="dv">1</span>,</span>
+<span id="cb24-45"><a href="#cb24-45"></a>      ...</span>
+<span id="cb24-46"><a href="#cb24-46"></a>    )</span>
+<span id="cb24-47"><a href="#cb24-47"></a>  },</span>
+<span id="cb24-48"><a href="#cb24-48"></a>  <span class="at">ggplot2.ordinal.colour =</span> \(...){</span>
+<span id="cb24-49"><a href="#cb24-49"></a>    <span class="fu">scale_color_viridis_d</span>(</span>
+<span id="cb24-50"><a href="#cb24-50"></a>      <span class="at">option =</span> <span class="st">"viridis"</span>,</span>
+<span id="cb24-51"><a href="#cb24-51"></a>      <span class="at">begin =</span> <span class="fl">0.2</span>, <span class="at">end =</span> <span class="dv">1</span>,</span>
+<span id="cb24-52"><a href="#cb24-52"></a>      ...</span>
+<span id="cb24-53"><a href="#cb24-53"></a>    )</span>
+<span id="cb24-54"><a href="#cb24-54"></a>  },</span>
+<span id="cb24-55"><a href="#cb24-55"></a>  <span class="at">ggplot2.ordinal.fill =</span> \(...){</span>
+<span id="cb24-56"><a href="#cb24-56"></a>    <span class="fu">scale_fill_manual</span>(..., <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"firebrick"</span>, </span>
+<span id="cb24-57"><a href="#cb24-57"></a>                                      <span class="st">"darkorange"</span>,</span>
+<span id="cb24-58"><a href="#cb24-58"></a>                                      <span class="st">"goldenrod"</span>,</span>
+<span id="cb24-59"><a href="#cb24-59"></a>                                      <span class="st">"darkgreen"</span>,</span>
+<span id="cb24-60"><a href="#cb24-60"></a>                                      <span class="st">"dodgerblue3"</span>,</span>
+<span id="cb24-61"><a href="#cb24-61"></a>                                      <span class="st">"darkorchid3"</span>,</span>
+<span id="cb24-62"><a href="#cb24-62"></a>                                      <span class="st">"deeppink2"</span>))</span>
+<span id="cb24-63"><a href="#cb24-63"></a>    <span class="co"># scale_fill_viridis_d(</span></span>
+<span id="cb24-64"><a href="#cb24-64"></a>    <span class="co">#   option = "viridis",</span></span>
+<span id="cb24-65"><a href="#cb24-65"></a>    <span class="co">#   begin = 1, end = 0.2,</span></span>
+<span id="cb24-66"><a href="#cb24-66"></a>    <span class="co">#   ...</span></span>
+<span id="cb24-67"><a href="#cb24-67"></a>    <span class="co"># )</span></span>
+<span id="cb24-68"><a href="#cb24-68"></a>  }</span>
+<span id="cb24-69"><a href="#cb24-69"></a>)</span>
+<span id="cb24-70"><a href="#cb24-70"></a></span>
+<span id="cb24-71"><a href="#cb24-71"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>(<span class="dv">12</span>))</span>
+<span id="cb24-72"><a href="#cb24-72"></a><span class="fu">theme_update</span>(</span>
+<span id="cb24-73"><a href="#cb24-73"></a>  <span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb24-74"><a href="#cb24-74"></a>  <span class="at">panel.border =</span> <span class="fu">element_rect</span>(<span class="at">linewidth =</span> <span class="fl">0.1</span>, </span>
+<span id="cb24-75"><a href="#cb24-75"></a>                              <span class="at">fill =</span> <span class="st">"transparent"</span>),</span>
+<span id="cb24-76"><a href="#cb24-76"></a>  <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"grey80"</span>),</span>
+<span id="cb24-77"><a href="#cb24-77"></a>  <span class="at">axis.line =</span> <span class="fu">element_line</span>(<span class="at">colour =</span> <span class="st">"grey40"</span>),</span>
+<span id="cb24-78"><a href="#cb24-78"></a>  <span class="at">text =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"grey80"</span>), </span>
+<span id="cb24-79"><a href="#cb24-79"></a>  <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"black"</span>)</span>
+<span id="cb24-80"><a href="#cb24-80"></a>)</span>
+<span id="cb24-81"><a href="#cb24-81"></a></span>
+<span id="cb24-82"><a href="#cb24-82"></a><span class="co"># set up short log axis labels</span></span>
+<span id="cb24-83"><a href="#cb24-83"></a>log_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="st">"1K"</span>, <span class="st">"10K"</span>, <span class="st">"100K"</span>, <span class="st">"1M"</span>, <span class="st">"10M"</span>)</span>
+<span id="cb24-84"><a href="#cb24-84"></a>logx <span class="ot">&lt;-</span> <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="dv">10</span><span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">7</span>), <span class="at">labels =</span> log_labels)</span>
+<span id="cb24-85"><a href="#cb24-85"></a>logy <span class="ot">&lt;-</span> <span class="fu">scale_y_log10</span>(<span class="at">breaks =</span> <span class="dv">10</span><span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">7</span>), <span class="at">labels =</span> log_labels)</span>
+<span id="cb24-86"><a href="#cb24-86"></a><span class="in">```</span></span>
+<span id="cb24-87"><a href="#cb24-87"></a></span>
+<span id="cb24-88"><a href="#cb24-88"></a><span class="fu">## Read in the data</span></span>
+<span id="cb24-89"><a href="#cb24-89"></a></span>
+<span id="cb24-90"><a href="#cb24-90"></a>Until I sort out a scriptable way to access pages on FetLife, you need to manually save photo pages from browser as html only to "html/YYYY-MM-DD" directory.</span>
+<span id="cb24-91"><a href="#cb24-91"></a></span>
+<span id="cb24-92"><a href="#cb24-92"></a>I'm only getting a bit of the data available in the "#story-data" script object; you can modify the code to get more data. </span>
+<span id="cb24-93"><a href="#cb24-93"></a></span>
+<span id="cb24-96"><a href="#cb24-96"></a><span class="in">```{r}</span></span>
+<span id="cb24-97"><a href="#cb24-97"></a><span class="co">#| eval: false</span></span>
+<span id="cb24-98"><a href="#cb24-98"></a></span>
+<span id="cb24-99"><a href="#cb24-99"></a><span class="co"># get most recent html directory</span></span>
+<span id="cb24-100"><a href="#cb24-100"></a>html_dir <span class="ot">&lt;-</span> <span class="fu">list.dirs</span>(<span class="st">"html"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="fu">tail</span>(<span class="dv">1</span>)</span>
+<span id="cb24-101"><a href="#cb24-101"></a></span>
+<span id="cb24-102"><a href="#cb24-102"></a><span class="co"># get data from pages</span></span>
+<span id="cb24-103"><a href="#cb24-103"></a>pics <span class="ot">&lt;-</span> <span class="fu">list.files</span>(html_dir, <span class="st">".html"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-104"><a href="#cb24-104"></a>  <span class="fu">lapply</span>(\(filename) {</span>
+<span id="cb24-105"><a href="#cb24-105"></a>    s <span class="ot">&lt;-</span> <span class="fu">read_html</span>(filename) <span class="sc">|&gt;</span></span>
+<span id="cb24-106"><a href="#cb24-106"></a>      <span class="fu">html_elements</span>(<span class="st">"script#story-data"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-107"><a href="#cb24-107"></a>      <span class="fu">html_text</span>() <span class="sc">|&gt;</span></span>
+<span id="cb24-108"><a href="#cb24-108"></a>      <span class="fu">fromJSON</span>()</span>
+<span id="cb24-109"><a href="#cb24-109"></a>    </span>
+<span id="cb24-110"><a href="#cb24-110"></a>    <span class="fu">list</span>(<span class="at">id =</span> s<span class="sc">$</span>attributes<span class="sc">$</span>pictures<span class="sc">$</span>id,</span>
+<span id="cb24-111"><a href="#cb24-111"></a>         <span class="at">caption =</span> s<span class="sc">$</span>attributes<span class="sc">$</span>pictures<span class="sc">$</span>rawCaption,</span>
+<span id="cb24-112"><a href="#cb24-112"></a>         <span class="at">created_at =</span> s<span class="sc">$</span>createdAt,</span>
+<span id="cb24-113"><a href="#cb24-113"></a>         <span class="at">loves =</span> s<span class="sc">$</span>loves<span class="sc">$</span>count,</span>
+<span id="cb24-114"><a href="#cb24-114"></a>         <span class="at">superloves =</span> s<span class="sc">$</span>superloves<span class="sc">$</span>totalCount,</span>
+<span id="cb24-115"><a href="#cb24-115"></a>         <span class="at">comments =</span> s<span class="sc">$</span>comments<span class="sc">$</span>count,</span>
+<span id="cb24-116"><a href="#cb24-116"></a>         <span class="at">views =</span> s<span class="sc">$</span>views<span class="sc">$</span>count,</span>
+<span id="cb24-117"><a href="#cb24-117"></a>         <span class="at">tags =</span> s<span class="sc">$</span>attributes<span class="sc">$</span>pictures<span class="sc">$</span>tags[[<span class="dv">1</span>]]<span class="sc">$</span>name <span class="sc">|&gt;</span> <span class="fu">paste</span>(<span class="at">collapse =</span> <span class="st">";"</span>)</span>
+<span id="cb24-118"><a href="#cb24-118"></a>    )</span>
+<span id="cb24-119"><a href="#cb24-119"></a>  }) <span class="sc">|&gt;</span></span>
+<span id="cb24-120"><a href="#cb24-120"></a>  <span class="fu">do.call</span>(bind_rows, <span class="at">args =</span> _) <span class="sc">|&gt;</span></span>
+<span id="cb24-121"><a href="#cb24-121"></a>  <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb24-122"><a href="#cb24-122"></a>  <span class="fu">mutate</span>(<span class="at">created_at =</span> <span class="fu">as_datetime</span>(created_at))</span>
+<span id="cb24-123"><a href="#cb24-123"></a></span>
+<span id="cb24-124"><a href="#cb24-124"></a><span class="co"># Save parsed data as CSV</span></span>
+<span id="cb24-125"><a href="#cb24-125"></a>filename <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="st">"csv"</span>, <span class="fu">paste0</span>(<span class="fu">Sys.Date</span>(), <span class="st">".csv"</span>))</span>
+<span id="cb24-126"><a href="#cb24-126"></a><span class="fu">write_csv</span>(pics, filename)</span>
+<span id="cb24-127"><a href="#cb24-127"></a><span class="in">```</span></span>
+<span id="cb24-128"><a href="#cb24-128"></a></span>
+<span id="cb24-129"><a href="#cb24-129"></a>If you downloaded your data from FetLife, you can double check that you got all of the picture pages by joining by the created_at date. </span>
+<span id="cb24-130"><a href="#cb24-130"></a></span>
+<span id="cb24-133"><a href="#cb24-133"></a><span class="in">```{r}</span></span>
+<span id="cb24-134"><a href="#cb24-134"></a><span class="co">#| eval: false</span></span>
+<span id="cb24-135"><a href="#cb24-135"></a><span class="co"># get most recent pictures.txt</span></span>
+<span id="cb24-136"><a href="#cb24-136"></a>pic_data_file <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="st">"data"</span>, <span class="st">"pictures.txt"</span>, </span>
+<span id="cb24-137"><a href="#cb24-137"></a>           <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-138"><a href="#cb24-138"></a>  <span class="fu">tail</span>(<span class="dv">1</span>)</span>
+<span id="cb24-139"><a href="#cb24-139"></a>pic_data <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(pic_data_file, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-140"><a href="#cb24-140"></a>  <span class="fu">mutate</span>(<span class="at">created_at =</span> <span class="fu">as_datetime</span>(created_at))</span>
+<span id="cb24-141"><a href="#cb24-141"></a></span>
+<span id="cb24-142"><a href="#cb24-142"></a>missing <span class="ot">&lt;-</span> <span class="fu">anti_join</span>(pic_data, pics, <span class="at">by =</span> <span class="st">"created_at"</span>)</span>
+<span id="cb24-143"><a href="#cb24-143"></a><span class="in">```</span></span>
+<span id="cb24-144"><a href="#cb24-144"></a></span>
+<span id="cb24-145"><a href="#cb24-145"></a>The two code blocks above are set to not evaluate and you can just read in the saved CSV file on later runs.</span>
+<span id="cb24-146"><a href="#cb24-146"></a></span>
+<span id="cb24-149"><a href="#cb24-149"></a><span class="in">```{r}</span></span>
+<span id="cb24-150"><a href="#cb24-150"></a><span class="co"># read in most recent CSV file</span></span>
+<span id="cb24-151"><a href="#cb24-151"></a>filename <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="st">"csv"</span>, <span class="st">"</span><span class="sc">\\</span><span class="st">.csv$"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="fu">tail</span>(<span class="dv">1</span>)</span>
+<span id="cb24-152"><a href="#cb24-152"></a>pics <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(filename, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-153"><a href="#cb24-153"></a>  <span class="co"># add date/time components</span></span>
+<span id="cb24-154"><a href="#cb24-154"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(created_at),</span>
+<span id="cb24-155"><a href="#cb24-155"></a>         <span class="at">hour =</span> <span class="fu">hour</span>(created_at),</span>
+<span id="cb24-156"><a href="#cb24-156"></a>         <span class="at">day =</span> <span class="fu">wday</span>(created_at, <span class="at">label =</span> <span class="cn">TRUE</span>, <span class="at">abbr =</span> <span class="cn">FALSE</span>, <span class="at">week_start =</span> <span class="dv">1</span>),</span>
+<span id="cb24-157"><a href="#cb24-157"></a>         <span class="at">month =</span> <span class="fu">month</span>(created_at, <span class="at">label =</span> <span class="cn">TRUE</span>, <span class="at">abbr =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb24-158"><a href="#cb24-158"></a>         <span class="at">year =</span> <span class="fu">year</span>(created_at)</span>
+<span id="cb24-159"><a href="#cb24-159"></a>  )</span>
+<span id="cb24-160"><a href="#cb24-160"></a><span class="in">```</span></span>
+<span id="cb24-161"><a href="#cb24-161"></a></span>
+<span id="cb24-162"><a href="#cb24-162"></a></span>
+<span id="cb24-163"><a href="#cb24-163"></a><span class="fu">## Posting</span></span>
+<span id="cb24-164"><a href="#cb24-164"></a></span>
+<span id="cb24-165"><a href="#cb24-165"></a><span class="fu">### Monthly</span></span>
+<span id="cb24-166"><a href="#cb24-166"></a></span>
+<span id="cb24-169"><a href="#cb24-169"></a><span class="in">```{r}</span></span>
+<span id="cb24-170"><a href="#cb24-170"></a><span class="co">#| label: fig-photos-by-month</span></span>
+<span id="cb24-171"><a href="#cb24-171"></a>pics <span class="sc">|&gt;</span></span>
+<span id="cb24-172"><a href="#cb24-172"></a>  <span class="fu">filter</span>(year <span class="sc">&gt;</span> <span class="dv">2022</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-173"><a href="#cb24-173"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> month, <span class="at">fill =</span> month)) <span class="sc">+</span></span>
+<span id="cb24-174"><a href="#cb24-174"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Photos Posted per Month"</span>) <span class="sc">+</span></span>
+<span id="cb24-175"><a href="#cb24-175"></a>  <span class="fu">geom_bar</span>(<span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb24-176"><a href="#cb24-176"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>year, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb24-177"><a href="#cb24-177"></a>  <span class="fu">scale_fill_viridis_d</span>(</span>
+<span id="cb24-178"><a href="#cb24-178"></a>    <span class="at">option =</span> <span class="st">"viridis"</span>,</span>
+<span id="cb24-179"><a href="#cb24-179"></a>    <span class="at">begin =</span> <span class="fl">0.2</span>, <span class="at">end =</span> <span class="dv">1</span>,</span>
+<span id="cb24-180"><a href="#cb24-180"></a>  ) <span class="sc">+</span></span>
+<span id="cb24-181"><a href="#cb24-181"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
+<span id="cb24-182"><a href="#cb24-182"></a><span class="in">```</span></span>
+<span id="cb24-183"><a href="#cb24-183"></a></span>
+<span id="cb24-184"><a href="#cb24-184"></a><span class="fu">### Daily</span></span>
+<span id="cb24-185"><a href="#cb24-185"></a></span>
+<span id="cb24-188"><a href="#cb24-188"></a><span class="in">```{r}</span></span>
+<span id="cb24-189"><a href="#cb24-189"></a><span class="co">#| label: fig-photos-by-day</span></span>
+<span id="cb24-190"><a href="#cb24-190"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> day, <span class="at">fill =</span> day)) <span class="sc">+</span></span>
+<span id="cb24-191"><a href="#cb24-191"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Photos Posted by Day"</span>) <span class="sc">+</span></span>
+<span id="cb24-192"><a href="#cb24-192"></a>  <span class="fu">geom_bar</span>(<span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb24-193"><a href="#cb24-193"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
+<span id="cb24-194"><a href="#cb24-194"></a><span class="in">```</span></span>
+<span id="cb24-195"><a href="#cb24-195"></a></span>
+<span id="cb24-196"><a href="#cb24-196"></a><span class="fu">### Hourly</span></span>
+<span id="cb24-197"><a href="#cb24-197"></a></span>
+<span id="cb24-200"><a href="#cb24-200"></a><span class="in">```{r}</span></span>
+<span id="cb24-201"><a href="#cb24-201"></a><span class="co">#| label: fig-photos-by-hour</span></span>
+<span id="cb24-202"><a href="#cb24-202"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> hour, <span class="at">fill =</span> day)) <span class="sc">+</span></span>
+<span id="cb24-203"><a href="#cb24-203"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Photos Posted by Hour"</span>) <span class="sc">+</span></span>
+<span id="cb24-204"><a href="#cb24-204"></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
+<span id="cb24-205"><a href="#cb24-205"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>, <span class="at">labels =</span> <span class="fu">sprintf</span>(<span class="st">"%02.0f"</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>)) <span class="sc">+</span></span>
+<span id="cb24-206"><a href="#cb24-206"></a>  <span class="fu">guides</span>(<span class="at">fill =</span> <span class="fu">guide_legend</span>(<span class="at">position =</span> <span class="st">"inside"</span>)) <span class="sc">+</span></span>
+<span id="cb24-207"><a href="#cb24-207"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb24-208"><a href="#cb24-208"></a>  <span class="fu">theme</span>(<span class="at">legend.position.inside =</span> <span class="fu">c</span>(.<span class="dv">15</span>, .<span class="dv">8</span>))</span>
+<span id="cb24-209"><a href="#cb24-209"></a></span>
+<span id="cb24-210"><a href="#cb24-210"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">"~/Desktop/hour.png"</span>, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">6</span>, <span class="at">bg =</span> <span class="st">"white"</span>)</span>
+<span id="cb24-211"><a href="#cb24-211"></a><span class="in">```</span></span>
+<span id="cb24-212"><a href="#cb24-212"></a></span>
+<span id="cb24-213"><a href="#cb24-213"></a></span>
+<span id="cb24-214"><a href="#cb24-214"></a></span>
+<span id="cb24-215"><a href="#cb24-215"></a><span class="fu">## Views, Loves &amp; Comments</span></span>
+<span id="cb24-216"><a href="#cb24-216"></a></span>
+<span id="cb24-219"><a href="#cb24-219"></a><span class="in">```{r}</span></span>
+<span id="cb24-220"><a href="#cb24-220"></a><span class="co">#| label: fig-views-by-day</span></span>
+<span id="cb24-221"><a href="#cb24-221"></a></span>
+<span id="cb24-222"><a href="#cb24-222"></a>vlc <span class="ot">&lt;-</span> <span class="cf">function</span>(x, y, title) {</span>
+<span id="cb24-223"><a href="#cb24-223"></a>  <span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> .data[[x]], </span>
+<span id="cb24-224"><a href="#cb24-224"></a>                   <span class="at">y =</span> .data[[y]], </span>
+<span id="cb24-225"><a href="#cb24-225"></a>                   <span class="at">fill =</span> .data[[x]])) <span class="sc">+</span></span>
+<span id="cb24-226"><a href="#cb24-226"></a>    <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb24-227"><a href="#cb24-227"></a>    <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_se, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb24-228"><a href="#cb24-228"></a>    logy <span class="sc">+</span></span>
+<span id="cb24-229"><a href="#cb24-229"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">title =</span> title) <span class="sc">+</span></span>
+<span id="cb24-230"><a href="#cb24-230"></a>    <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span>
+<span id="cb24-231"><a href="#cb24-231"></a>}</span>
+<span id="cb24-232"><a href="#cb24-232"></a>  </span>
+<span id="cb24-233"><a href="#cb24-233"></a><span class="fu">vlc</span>(<span class="st">"day"</span>, <span class="st">"views"</span>, <span class="st">"Number of Views by Day of Posting"</span>)</span>
+<span id="cb24-234"><a href="#cb24-234"></a><span class="in">```</span></span>
+<span id="cb24-235"><a href="#cb24-235"></a></span>
+<span id="cb24-238"><a href="#cb24-238"></a><span class="in">```{r}</span></span>
+<span id="cb24-239"><a href="#cb24-239"></a><span class="co">#| label: fig-loves-by-day</span></span>
+<span id="cb24-240"><a href="#cb24-240"></a></span>
+<span id="cb24-241"><a href="#cb24-241"></a><span class="fu">vlc</span>(<span class="st">"day"</span>, <span class="st">"loves"</span>, <span class="st">"Number of Loves by Day of Posting"</span>)</span>
+<span id="cb24-242"><a href="#cb24-242"></a><span class="in">```</span></span>
+<span id="cb24-243"><a href="#cb24-243"></a></span>
+<span id="cb24-246"><a href="#cb24-246"></a><span class="in">```{r}</span></span>
+<span id="cb24-247"><a href="#cb24-247"></a><span class="co">#| label: fig-comments-by-day</span></span>
+<span id="cb24-248"><a href="#cb24-248"></a></span>
+<span id="cb24-249"><a href="#cb24-249"></a><span class="fu">vlc</span>(<span class="st">"day"</span>, <span class="st">"comments"</span>, <span class="st">"Number of Comments by Day of Posting"</span>)</span>
+<span id="cb24-250"><a href="#cb24-250"></a><span class="in">```</span></span>
+<span id="cb24-251"><a href="#cb24-251"></a></span>
+<span id="cb24-254"><a href="#cb24-254"></a><span class="in">```{r}</span></span>
+<span id="cb24-255"><a href="#cb24-255"></a><span class="co">#| label: fig-loves-by-hour</span></span>
+<span id="cb24-256"><a href="#cb24-256"></a><span class="co">#| fig-width: 8</span></span>
+<span id="cb24-257"><a href="#cb24-257"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb24-258"><a href="#cb24-258"></a></span>
+<span id="cb24-259"><a href="#cb24-259"></a>pic_n <span class="ot">&lt;-</span> <span class="fu">count</span>(pics, hour)</span>
+<span id="cb24-260"><a href="#cb24-260"></a></span>
+<span id="cb24-261"><a href="#cb24-261"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> hour, <span class="at">y =</span> loves, <span class="at">fill =</span> hour, <span class="at">group =</span> <span class="fu">as.factor</span>(hour))) <span class="sc">+</span></span>
+<span id="cb24-262"><a href="#cb24-262"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Loves by Hour of Posting"</span>) <span class="sc">+</span></span>
+<span id="cb24-263"><a href="#cb24-263"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb24-264"><a href="#cb24-264"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n), <span class="at">data =</span> pic_n, <span class="at">y =</span> <span class="fl">0.9</span>, <span class="at">color =</span> <span class="st">"grey"</span>) <span class="sc">+</span></span>
+<span id="cb24-265"><a href="#cb24-265"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_se) <span class="sc">+</span></span>
+<span id="cb24-266"><a href="#cb24-266"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>, <span class="at">labels =</span> <span class="fu">sprintf</span>(<span class="st">"%02.0f"</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>)) <span class="sc">+</span></span>
+<span id="cb24-267"><a href="#cb24-267"></a>  logy <span class="sc">+</span></span>
+<span id="cb24-268"><a href="#cb24-268"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb24-269"><a href="#cb24-269"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span>
+<span id="cb24-270"><a href="#cb24-270"></a><span class="in">```</span></span>
+<span id="cb24-271"><a href="#cb24-271"></a></span>
+<span id="cb24-272"><a href="#cb24-272"></a><span class="fu">## Engagement</span></span>
+<span id="cb24-273"><a href="#cb24-273"></a></span>
+<span id="cb24-274"><a href="#cb24-274"></a>FetLife didn't start tracking Views until the end of January 2025. It's pretty normal to have only about 1-5% loves/view. </span>
+<span id="cb24-275"><a href="#cb24-275"></a></span>
+<span id="cb24-278"><a href="#cb24-278"></a><span class="in">```{r}</span></span>
+<span id="cb24-279"><a href="#cb24-279"></a><span class="co">#| label: fig-loves-per-view-by-day</span></span>
+<span id="cb24-280"><a href="#cb24-280"></a></span>
+<span id="cb24-281"><a href="#cb24-281"></a>pic_n <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(views)) <span class="sc">|&gt;</span> </span>
+<span id="cb24-282"><a href="#cb24-282"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb24-283"><a href="#cb24-283"></a>            <span class="at">mean =</span> <span class="fu">mean</span>(loves<span class="sc">/</span>views) <span class="sc">-</span> .<span class="dv">003</span>, </span>
+<span id="cb24-284"><a href="#cb24-284"></a>            <span class="at">.by =</span> day)</span>
+<span id="cb24-285"><a href="#cb24-285"></a></span>
+<span id="cb24-286"><a href="#cb24-286"></a>pics <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(views)) <span class="sc">|&gt;</span> </span>
+<span id="cb24-287"><a href="#cb24-287"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> day, <span class="at">y =</span> loves<span class="sc">/</span>views, </span>
+<span id="cb24-288"><a href="#cb24-288"></a>             <span class="at">fill =</span> day, <span class="at">group =</span> <span class="fu">as.factor</span>(day))) <span class="sc">+</span></span>
+<span id="cb24-289"><a href="#cb24-289"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Loves/View by Day of Posting"</span>) <span class="sc">+</span></span>
+<span id="cb24-290"><a href="#cb24-290"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb24-291"><a href="#cb24-291"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n, <span class="at">y =</span> mean), <span class="at">data =</span> pic_n) <span class="sc">+</span></span>
+<span id="cb24-292"><a href="#cb24-292"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_se, <span class="at">colour =</span> <span class="st">"grey10"</span>) <span class="sc">+</span></span>
+<span id="cb24-293"><a href="#cb24-293"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>percent, <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="dv">0</span>)) <span class="sc">+</span></span>
+<span id="cb24-294"><a href="#cb24-294"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, .<span class="dv">065</span>)) <span class="sc">+</span></span>
+<span id="cb24-295"><a href="#cb24-295"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Loves/View"</span>) <span class="sc">+</span></span>
+<span id="cb24-296"><a href="#cb24-296"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span>
+<span id="cb24-297"><a href="#cb24-297"></a><span class="in">```</span></span>
+<span id="cb24-298"><a href="#cb24-298"></a></span>
+<span id="cb24-299"><a href="#cb24-299"></a></span>
+<span id="cb24-300"><a href="#cb24-300"></a>Is there an actual trend for less engagement through the week or on the weekend?</span>
+<span id="cb24-301"><a href="#cb24-301"></a></span>
+<span id="cb24-304"><a href="#cb24-304"></a><span class="in">```{r}</span></span>
+<span id="cb24-305"><a href="#cb24-305"></a>dat <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(views)) <span class="sc">|&gt;</span></span>
+<span id="cb24-306"><a href="#cb24-306"></a>  <span class="fu">mutate</span>(<span class="at">lpv =</span> loves<span class="sc">/</span>views,</span>
+<span id="cb24-307"><a href="#cb24-307"></a>         <span class="at">day =</span> <span class="fu">as.integer</span>(day) <span class="sc">-</span> <span class="dv">1</span>,</span>
+<span id="cb24-308"><a href="#cb24-308"></a>         <span class="at">weekend =</span> day <span class="sc">&gt;</span> <span class="dv">5</span>)</span>
+<span id="cb24-309"><a href="#cb24-309"></a><span class="in">```</span></span>
+<span id="cb24-310"><a href="#cb24-310"></a></span>
+<span id="cb24-311"><a href="#cb24-311"></a>There is a linear trend decreasing from Monday to Sunday.</span>
+<span id="cb24-312"><a href="#cb24-312"></a></span>
+<span id="cb24-315"><a href="#cb24-315"></a><span class="in">```{r}</span></span>
+<span id="cb24-316"><a href="#cb24-316"></a>fit_day <span class="ot">&lt;-</span> <span class="fu">lm</span>(lpv <span class="sc">~</span> day, <span class="at">data =</span> dat)</span>
+<span id="cb24-317"><a href="#cb24-317"></a><span class="fu">summary</span>(fit_day)</span>
+<span id="cb24-318"><a href="#cb24-318"></a><span class="in">```</span></span>
+<span id="cb24-319"><a href="#cb24-319"></a></span>
+<span id="cb24-320"><a href="#cb24-320"></a>Weekend vs non-weekend is a slightly worse-fitting a model.</span>
+<span id="cb24-321"><a href="#cb24-321"></a></span>
+<span id="cb24-324"><a href="#cb24-324"></a><span class="in">```{r}</span></span>
+<span id="cb24-325"><a href="#cb24-325"></a>fit_wknd <span class="ot">&lt;-</span> <span class="fu">lm</span>(lpv <span class="sc">~</span> weekend, <span class="at">data =</span> dat)</span>
+<span id="cb24-326"><a href="#cb24-326"></a><span class="fu">summary</span>(fit_wknd)</span>
+<span id="cb24-327"><a href="#cb24-327"></a><span class="in">```</span></span>
+<span id="cb24-328"><a href="#cb24-328"></a></span>
+<span id="cb24-329"><a href="#cb24-329"></a></span>
+<span id="cb24-330"><a href="#cb24-330"></a>I haven't been posting photos at all in the wee hours since they started tracking views. </span>
+<span id="cb24-331"><a href="#cb24-331"></a></span>
+<span id="cb24-334"><a href="#cb24-334"></a><span class="in">```{r}</span></span>
+<span id="cb24-335"><a href="#cb24-335"></a><span class="co">#| label: fig-loves-per-view-by-hour</span></span>
+<span id="cb24-336"><a href="#cb24-336"></a></span>
+<span id="cb24-337"><a href="#cb24-337"></a>pic_n <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(views)) <span class="sc">|&gt;</span> <span class="fu">count</span>(hour)</span>
+<span id="cb24-338"><a href="#cb24-338"></a></span>
+<span id="cb24-339"><a href="#cb24-339"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> hour, <span class="at">y =</span> loves<span class="sc">/</span>views, <span class="at">fill =</span> hour, <span class="at">group =</span> <span class="fu">as.factor</span>(hour))) <span class="sc">+</span></span>
+<span id="cb24-340"><a href="#cb24-340"></a>  <span class="fu">ggtitle</span>(<span class="st">"Number of Loves/View by Hour of Posting"</span>) <span class="sc">+</span></span>
+<span id="cb24-341"><a href="#cb24-341"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb24-342"><a href="#cb24-342"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n), <span class="at">data =</span> pic_n, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"grey30"</span>) <span class="sc">+</span></span>
+<span id="cb24-343"><a href="#cb24-343"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">6</span>, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">label =</span> <span class="st">"n ="</span>, <span class="at">colour =</span> <span class="st">"grey"</span>) <span class="sc">+</span></span>
+<span id="cb24-344"><a href="#cb24-344"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_se) <span class="sc">+</span></span>
+<span id="cb24-345"><a href="#cb24-345"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>, <span class="at">labels =</span> <span class="fu">sprintf</span>(<span class="st">"%02.0f"</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">23</span>)) <span class="sc">+</span></span>
+<span id="cb24-346"><a href="#cb24-346"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>percent) <span class="sc">+</span></span>
+<span id="cb24-347"><a href="#cb24-347"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Loves/View"</span>) <span class="sc">+</span></span>
+<span id="cb24-348"><a href="#cb24-348"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, </span>
+<span id="cb24-349"><a href="#cb24-349"></a>        <span class="at">axis.line =</span> <span class="fu">element_line</span>(<span class="at">colour =</span> <span class="st">"grey40"</span>),</span>
+<span id="cb24-350"><a href="#cb24-350"></a>        <span class="at">text =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"white"</span>), </span>
+<span id="cb24-351"><a href="#cb24-351"></a>        <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"black"</span>))</span>
+<span id="cb24-352"><a href="#cb24-352"></a><span class="in">```</span></span>
+<span id="cb24-353"><a href="#cb24-353"></a></span>
+<span id="cb24-354"><a href="#cb24-354"></a><span class="fu">## Love Predictors</span></span>
+<span id="cb24-355"><a href="#cb24-355"></a></span>
+<span id="cb24-358"><a href="#cb24-358"></a><span class="in">```{r}</span></span>
+<span id="cb24-359"><a href="#cb24-359"></a><span class="co">#| label: fig-loves-vs-views</span></span>
+<span id="cb24-360"><a href="#cb24-360"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> views, <span class="at">y =</span> loves)) <span class="sc">+</span></span>
+<span id="cb24-361"><a href="#cb24-361"></a>  <span class="fu">ggtitle</span>(<span class="st">"Views vs Loves"</span>) <span class="sc">+</span></span>
+<span id="cb24-362"><a href="#cb24-362"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"firebrick"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb24-363"><a href="#cb24-363"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="fl">1e4</span>, <span class="fl">1e6</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="fl">1e2</span>, <span class="fl">1e4</span>)) <span class="sc">+</span></span>
+<span id="cb24-364"><a href="#cb24-364"></a>  logx <span class="sc">+</span> logy <span class="sc">+</span></span>
+<span id="cb24-365"><a href="#cb24-365"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Views (log10)"</span>, <span class="st">"Loves (log10)"</span>)</span>
+<span id="cb24-366"><a href="#cb24-366"></a>  </span>
+<span id="cb24-367"><a href="#cb24-367"></a><span class="in">```</span></span>
+<span id="cb24-368"><a href="#cb24-368"></a></span>
+<span id="cb24-371"><a href="#cb24-371"></a><span class="in">```{r}</span></span>
+<span id="cb24-372"><a href="#cb24-372"></a><span class="co">#| label: fig-loves-vs-comments</span></span>
+<span id="cb24-373"><a href="#cb24-373"></a><span class="fu">ggplot</span>(pics, <span class="fu">aes</span>(<span class="at">x =</span> loves, <span class="at">y =</span> comments)) <span class="sc">+</span></span>
+<span id="cb24-374"><a href="#cb24-374"></a>  <span class="fu">ggtitle</span>(<span class="st">"Loves vs Comments"</span>) <span class="sc">+</span></span>
+<span id="cb24-375"><a href="#cb24-375"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"dodgerblue3"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb24-376"><a href="#cb24-376"></a>  logx <span class="sc">+</span> logy <span class="sc">+</span></span>
+<span id="cb24-377"><a href="#cb24-377"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Loves (log10)"</span>, <span class="st">"Comments (log10)"</span>)</span>
+<span id="cb24-378"><a href="#cb24-378"></a><span class="in">```</span></span>
+<span id="cb24-379"><a href="#cb24-379"></a></span>
+<span id="cb24-380"><a href="#cb24-380"></a></span>
+<span id="cb24-383"><a href="#cb24-383"></a><span class="in">```{r}</span></span>
+<span id="cb24-384"><a href="#cb24-384"></a><span class="co">#| label: fig-loves-by-tag</span></span>
+<span id="cb24-385"><a href="#cb24-385"></a><span class="co">#| fig.width: 10</span></span>
+<span id="cb24-386"><a href="#cb24-386"></a><span class="co">#| fig.height: 6</span></span>
+<span id="cb24-387"><a href="#cb24-387"></a></span>
+<span id="cb24-388"><a href="#cb24-388"></a><span class="co"># get top 20 tags</span></span>
+<span id="cb24-389"><a href="#cb24-389"></a>pic_n <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span></span>
+<span id="cb24-390"><a href="#cb24-390"></a>  <span class="fu">separate_longer_delim</span>(tags, <span class="st">";"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-391"><a href="#cb24-391"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">mean =</span> <span class="fu">mean</span>(loves), <span class="at">.by =</span> tags) <span class="sc">|&gt;</span></span>
+<span id="cb24-392"><a href="#cb24-392"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n)) <span class="sc">|&gt;</span></span>
+<span id="cb24-393"><a href="#cb24-393"></a>  <span class="fu">mutate</span>(<span class="at">tags =</span> <span class="fu">factor</span>(tags, tags)) <span class="sc">|&gt;</span></span>
+<span id="cb24-394"><a href="#cb24-394"></a>  <span class="fu">head</span>(<span class="dv">20</span>)</span>
+<span id="cb24-395"><a href="#cb24-395"></a></span>
+<span id="cb24-396"><a href="#cb24-396"></a>pics <span class="sc">|&gt;</span></span>
+<span id="cb24-397"><a href="#cb24-397"></a>  <span class="fu">separate_longer_delim</span>(tags, <span class="st">";"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-398"><a href="#cb24-398"></a>  <span class="fu">filter</span>(tags <span class="sc">%in%</span> pic_n<span class="sc">$</span>tags) <span class="sc">|&gt;</span></span>
+<span id="cb24-399"><a href="#cb24-399"></a>  <span class="fu">mutate</span>(<span class="at">tags =</span> <span class="fu">factor</span>(tags, pic_n<span class="sc">$</span>tags)) <span class="sc">|&gt;</span></span>
+<span id="cb24-400"><a href="#cb24-400"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> tags, <span class="at">y =</span> loves, <span class="at">fill =</span> tags)) <span class="sc">+</span></span>
+<span id="cb24-401"><a href="#cb24-401"></a>  <span class="fu">ggtitle</span>(<span class="st">"Loves by Tags"</span>) <span class="sc">+</span></span>
+<span id="cb24-402"><a href="#cb24-402"></a>  <span class="fu">geom_violin</span>(<span class="at">scale =</span> <span class="st">"width"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb24-403"><a href="#cb24-403"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> n, <span class="at">y =</span> mean), <span class="at">data =</span> pic_n, </span>
+<span id="cb24-404"><a href="#cb24-404"></a>            <span class="at">color =</span> <span class="st">"grey80"</span>, <span class="at">nudge_y =</span> <span class="sc">-</span><span class="fl">0.12</span>) <span class="sc">+</span></span>
+<span id="cb24-405"><a href="#cb24-405"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> pic_n, <span class="fu">aes</span>(<span class="at">y =</span> mean)) <span class="sc">+</span></span>
+<span id="cb24-406"><a href="#cb24-406"></a>  <span class="co">#stat_summary(fun.data = mean_se) +</span></span>
+<span id="cb24-407"><a href="#cb24-407"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">position =</span> <span class="st">"top"</span>) <span class="sc">+</span></span>
+<span id="cb24-408"><a href="#cb24-408"></a>  logy <span class="sc">+</span></span>
+<span id="cb24-409"><a href="#cb24-409"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Loves (log10)"</span>) <span class="sc">+</span></span>
+<span id="cb24-410"><a href="#cb24-410"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb24-411"><a href="#cb24-411"></a>        <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="sc">-</span><span class="dv">45</span>, <span class="at">vjust =</span> <span class="dv">0</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span>
+<span id="cb24-412"><a href="#cb24-412"></a>  </span>
+<span id="cb24-413"><a href="#cb24-413"></a><span class="in">```</span></span>
+<span id="cb24-414"><a href="#cb24-414"></a></span>
+<span id="cb24-415"><a href="#cb24-415"></a><span class="fu">## Captions</span></span>
+<span id="cb24-416"><a href="#cb24-416"></a></span>
+<span id="cb24-417"><a href="#cb24-417"></a>I can use some tidytext functions to explore my captions.</span>
+<span id="cb24-418"><a href="#cb24-418"></a></span>
+<span id="cb24-421"><a href="#cb24-421"></a><span class="in">```{r}</span></span>
+<span id="cb24-422"><a href="#cb24-422"></a><span class="co"># process caption text</span></span>
+<span id="cb24-423"><a href="#cb24-423"></a>bigrams <span class="ot">&lt;-</span> pics <span class="sc">|&gt;</span></span>
+<span id="cb24-424"><a href="#cb24-424"></a>  <span class="fu">unnest_tokens</span>(bigram, caption, <span class="at">token =</span> <span class="st">"ngrams"</span>, <span class="at">n =</span> <span class="dv">2</span>)</span>
+<span id="cb24-425"><a href="#cb24-425"></a></span>
+<span id="cb24-426"><a href="#cb24-426"></a>bigrams_separated <span class="ot">&lt;-</span> bigrams <span class="sc">%&gt;%</span></span>
+<span id="cb24-427"><a href="#cb24-427"></a>  <span class="fu">separate</span>(bigram, <span class="fu">c</span>(<span class="st">"word1"</span>, <span class="st">"word2"</span>), <span class="at">sep =</span> <span class="st">" "</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb24-428"><a href="#cb24-428"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(word1), <span class="sc">!</span><span class="fu">is.na</span>(word2))</span>
+<span id="cb24-429"><a href="#cb24-429"></a></span>
+<span id="cb24-430"><a href="#cb24-430"></a>my_stop_words <span class="ot">&lt;-</span> <span class="fu">c</span>(stop_words<span class="sc">$</span>word, </span>
+<span id="cb24-431"><a href="#cb24-431"></a>                   <span class="st">"https"</span>, <span class="st">"fetlife.com"</span>, <span class="st">"users"</span>,</span>
+<span id="cb24-432"><a href="#cb24-432"></a>                   <span class="st">"setonix"</span>, <span class="st">"xavqn"</span>, <span class="st">"i’ll"</span>)</span>
+<span id="cb24-433"><a href="#cb24-433"></a></span>
+<span id="cb24-434"><a href="#cb24-434"></a>bigrams_filtered <span class="ot">&lt;-</span> bigrams_separated <span class="sc">|&gt;</span></span>
+<span id="cb24-435"><a href="#cb24-435"></a>  <span class="fu">filter</span>(<span class="sc">!</span>word1 <span class="sc">%in%</span> my_stop_words) <span class="sc">|&gt;</span></span>
+<span id="cb24-436"><a href="#cb24-436"></a>  <span class="fu">filter</span>(<span class="sc">!</span>word2 <span class="sc">%in%</span> my_stop_words) <span class="sc">|&gt;</span></span>
+<span id="cb24-437"><a href="#cb24-437"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"^</span><span class="sc">\\</span><span class="st">d+$"</span>, word1)) <span class="sc">|&gt;</span></span>
+<span id="cb24-438"><a href="#cb24-438"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"^</span><span class="sc">\\</span><span class="st">d+$"</span>, word2))</span>
+<span id="cb24-439"><a href="#cb24-439"></a></span>
+<span id="cb24-440"><a href="#cb24-440"></a>bigram_counts <span class="ot">&lt;-</span> bigrams_filtered <span class="sc">|&gt;</span> </span>
+<span id="cb24-441"><a href="#cb24-441"></a>  <span class="fu">count</span>(word1, word2, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-442"><a href="#cb24-442"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">8</span>)</span>
+<span id="cb24-443"><a href="#cb24-443"></a><span class="in">```</span></span>
+<span id="cb24-444"><a href="#cb24-444"></a></span>
+<span id="cb24-447"><a href="#cb24-447"></a><span class="in">```{r}</span></span>
+<span id="cb24-448"><a href="#cb24-448"></a><span class="co">#| label: fig-bigrams</span></span>
+<span id="cb24-449"><a href="#cb24-449"></a><span class="co">#| fig-width: 6.5</span></span>
+<span id="cb24-450"><a href="#cb24-450"></a><span class="co">#| fig-height: 6.5</span></span>
+<span id="cb24-451"><a href="#cb24-451"></a></span>
+<span id="cb24-452"><a href="#cb24-452"></a><span class="fu">ggraph</span>(bigram_counts, <span class="at">layout =</span> <span class="st">"fr"</span>) <span class="sc">+</span></span>
+<span id="cb24-453"><a href="#cb24-453"></a>  <span class="fu">geom_edge_link</span>(<span class="fu">aes</span>(<span class="at">width =</span> n), <span class="at">color =</span> <span class="st">"grey"</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb24-454"><a href="#cb24-454"></a>  <span class="fu">geom_node_label</span>(<span class="fu">aes</span>(<span class="at">label =</span> name), <span class="at">vjust =</span> <span class="fl">0.5</span>, <span class="at">hjust =</span> <span class="fl">0.5</span>,</span>
+<span id="cb24-455"><a href="#cb24-455"></a>                  <span class="at">fill =</span> <span class="st">"firebrick"</span>, <span class="at">color =</span> <span class="st">"black"</span>, </span>
+<span id="cb24-456"><a href="#cb24-456"></a>                  <span class="at">label.padding =</span> <span class="fu">unit</span>(.<span class="dv">5</span>, <span class="st">"lines"</span>),</span>
+<span id="cb24-457"><a href="#cb24-457"></a>                  <span class="at">label.r =</span> <span class="fu">unit</span>(.<span class="dv">75</span>, <span class="st">"lines"</span>)) <span class="sc">+</span></span>
+<span id="cb24-458"><a href="#cb24-458"></a>  <span class="fu">coord_cartesian</span>(<span class="at">clip =</span> <span class="st">"off"</span>) <span class="sc">+</span></span>
+<span id="cb24-459"><a href="#cb24-459"></a>  <span class="fu">ggtitle</span>(<span class="st">"Caption Bigrams"</span>) <span class="sc">+</span></span>
+<span id="cb24-460"><a href="#cb24-460"></a>  <span class="fu">theme</span>(<span class="at">plot.margin =</span> <span class="fu">unit</span>(<span class="fu">rep</span>(.<span class="dv">25</span>, <span class="dv">4</span>), <span class="st">"inches"</span>))</span>
+<span id="cb24-461"><a href="#cb24-461"></a><span class="in">```</span></span>
+<span id="cb24-462"><a href="#cb24-462"></a></span>
+<span id="cb24-463"><a href="#cb24-463"></a></span>
 </code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
